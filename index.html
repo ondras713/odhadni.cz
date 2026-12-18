@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Odhadni.cz — Denní odhadovací hra</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg-page: #F6F7F9; --ink: #111827; --emerald: #059669; --royal: #2563EB; --danger: #DC2626; --amber: #D97706; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background-color: var(--bg-page);
+      background-image: radial-gradient(#CBD5E1 1.15px, transparent 1.15px);
+      background-size: 20px 20px; color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+    .neo-card { background: #FFF; border: 2px solid #111827; border-radius: 16px; box-shadow: 4px 4px 0px #111827; }
+    .neo-card-sm { background: #FFF; border: 2px solid #111827; border-radius: 12px; box-shadow: 3px 3px 0px #111827; }
+    .neo-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      border: 2px solid #111827; border-radius: 12px; font-weight: 700;
+      box-shadow: 3px 3px 0px #111827; transition: transform .1s ease, box-shadow .1s ease, background-color .15s ease; cursor: pointer;
+    }
+    .neo-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #111827; }
+    .neo-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0px #111827; }
+    .neo-btn:disabled { opacity: .7; cursor: not-allowed; }
+    .neo-btn-primary { background: var(--emerald); color: #FFF; }
+    .neo-btn-blue { background: var(--royal); color: #FFF; }
+    .neo-btn-white { background: #FFF; color: #111827; }
+    .neo-input {
+      width: 100%; background: #F9FAFB; border: 2px solid #111827; border-radius: 12px;
+      padding: .85rem 1rem; font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; outline: none;
+    }
+    .neo-input:focus { background: #FFF; box-shadow: 0 0 0 3px rgba(5,150,105,.22); border-color: var(--emerald); }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .screen-enter { animation: slideIn .22s ease-out; }
+    .calc-key { height: 44px; border: 2px solid #111827; border-radius: 10px; background: #F9FAFB; font-family: 'Space Grotesk', sans-serif; font-weight: 700; cursor: pointer; }
+    .calc-key-op { background: #EFF6FF; color: #1D4ED8; }
+    .calc-key-clear { background: #FEE2E2; color: #B91C1C; }
+    .calc-key-eq { background: var(--emerald); color: #FFF; }
+  </style>
+</head>
+<body class="px-4 py-6 sm:py-10">
+  <div class="w-full max-w-4xl mx-auto">
+
+    <!-- 1. ÚVOD -->
+    <section id="landingScreen" class="screen-enter space-y-6">
+      <header class="neo-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#059669] border-2 border-[#111827] flex items-center justify-center text-white font-display font-bold text-lg shadow-[2px_2px_0px_#111827]">O</div>
+          <div>
+            <div class="font-display font-bold text-xl leading-tight">Odhadni<span class="text-[#059669]">.cz</span></div>
+            <div class="text-xs font-medium text-gray-500">Denní česká odhadovací výzva</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border-2 border-[#111827] text-xs font-bold">
+            <span>🔥</span><span id="landingStreakText">Série: 0 dní</span>
+          </div>
+          <button id="headerArchiveBtn" type="button" class="neo-btn neo-btn-white px-3.5 py-1.5 text-xs">Archiv</button>
+        </div>
+      </header>
+
+      <div class="neo-card p-6 sm:p-10 text-center space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border-2 border-[#111827] text-xs font-bold text-[#059669]">
+          <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+          <span id="heroEditionText">Dnešní výzva</span>
+        </div>
+        <h1 class="font-display font-bold text-3xl sm:text-5xl tracking-tight leading-[1.1] max-w-2xl mx-auto">Trefíš číslo dřív, než vyprší čas?</h1>
+        <p class="text-sm sm:text-base text-gray-600 max-w-xl mx-auto leading-relaxed">
+          Každý den má svůj tematický okruh a 3 odhadovací otázky. V archivu máš rovnou odemčených <strong>40 minulých dnů</strong> připravených ke hraní.
+        </p>
+        <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+          <button id="playTodayBtn" type="button" class="neo-btn neo-btn-primary px-6 py-3 text-sm sm:text-base"><span id="playTodayBtnText">Hrát dnešní výzvu</span> →</button>
+          <button id="openArchiveBtn" type="button" class="neo-btn neo-btn-white px-6 py-3 text-sm sm:text-base">Archiv &amp; Týdenní přehled</button>
+        </div>
+      </div>
+
+      <!-- Přehled tematických okruhů dnů v týdnu -->
+      <div class="neo-card p-5 space-y-3">
+        <h2 class="font-display font-bold text-base text-[#111827]">Tematické okruhy dnů v týdnu</h2>
+        <div id="weekdayThemesGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-center"></div>
+      </div>
+    </section>
+
+    <!-- 2. ARCHIV -->
+    <section id="archiveScreen" class="hidden screen-enter space-y-5">
+      <div class="neo-card px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display font-bold text-xl">Archiv denních výzev</h2>
+          <p class="text-xs text-gray-600">Všechny zobrazené dny (40 dnů zpětně) jsou plně hratelné.</p>
+        </div>
+        <button id="archiveBackBtn" type="button" class="neo-btn neo-btn-white px-4 py-2 text-xs sm:text-sm">← Zpět na úvod</button>
+      </div>
+
+      <div class="neo-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display font-bold text-base">Týdenní přehled (Top 3 dny)</h3>
+            <p class="text-xs text-gray-600">Počítají se nejlepší 3 dny v aktuálním týdnu.</p>
+          </div>
+          <div id="weeklyScoreBadge" class="px-3.5 py-1.5 rounded-full bg-emerald-50 border-2 border-[#111827] font-display font-bold text-sm text-[#059669]">Top 3: 0 b.</div>
+        </div>
+        <div id="weeklyDaysRow" class="grid grid-cols-7 gap-1.5 text-center"></div>
+      </div>
+
+      <div class="neo-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-gray-600 border-b-2 border-gray-100 pb-3">
+          <span id="archiveCountText">Dostupné dny v archivu: 40</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200">Klikni na libovolný den a hraj</span>
+        </div>
+        <div id="archiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- 3. HERNÍ OBRAZOVKA -->
+    <section id="gameScreen" class="hidden screen-enter space-y-4">
+      <div class="neo-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <button id="gameHomeBtn" type="button" class="neo-btn neo-btn-white px-3 py-1.5 text-xs">← Úvod</button>
+        <div class="flex items-center gap-2">
+          <span id="qBadge0" class="px-2.5 py-1 rounded-lg border-2 border-[#111827] text-xs font-display font-bold bg-[#059669] text-white">Q1</span>
+          <span id="qBadge1" class="px-2.5 py-1 rounded-lg border-2 border-[#111827] text-xs font-display font-bold bg-gray-100 text-gray-500">Q2</span>
+          <span id="qBadge2" class="px-2.5 py-1 rounded-lg border-2 border-[#111827] text-xs font-display font-bold bg-gray-100 text-gray-500">Q3</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="timerText" class="font-display font-bold text-base tabular-nums">02:00</span>
+          <span id="editionThemeGame" class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 border border-[#111827] text-[#111827]">Téma</span>
+        </div>
+      </div>
+
+      <div class="w-full h-3 rounded-full bg-white border-2 border-[#111827] overflow-hidden shadow-[2px_2px_0px_#111827]">
+        <div id="timerBar" class="h-full w-full bg-[#059669] transition-all duration-1000 ease-linear"></div>
+      </div>
+
+      <div class="neo-card p-6 sm:p-8 relative">
+        <button id="hintBtn" type="button" class="neo-btn neo-btn-white px-3 py-1.5 text-xs absolute top-5 right-5">
+          <span>💡</span><span id="hintBtnText">Nápověda (-50 b.)</span>
+        </button>
+
+        <div id="questionPane" class="space-y-6">
+          <div class="flex flex-wrap items-center gap-2 pr-36 sm:pr-44">
+            <span id="qNumberTag" class="px-2.5 py-1 rounded-full bg-[#111827] text-white text-xs font-bold">Otázka 1 ze 3</span>
+            <span id="qCategoryTag" class="px-2.5 py-1 rounded-full bg-blue-50 text-[#2563EB] border-2 border-[#111827] text-xs font-bold">Odhad + výpočet</span>
+          </div>
+          <h2 id="qText" class="font-display font-bold text-2xl sm:text-3xl leading-snug">Načítám otázku…</h2>
+          <form id="guessForm" class="space-y-4">
+            <div>
+              <label for="guessInput" class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+                Tvůj odhad v jednotce: <span id="qUnitBadge" class="text-[#059669]">METRŮ</span>
+              </label>
+              <div class="relative flex items-center">
+                <input id="guessInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Např. 1 200" class="neo-input pr-28" />
+                <span id="qUnitInside" class="absolute right-4 text-xs sm:text-sm font-display font-bold uppercase text-gray-500 pointer-events-none">METRŮ</span>
+              </div>
+              <p id="guessError" class="hidden mt-2 text-xs font-bold text-[#DC2626]">Zadej prosím platné kladné číslo.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button id="toggleCalcBtn" type="button" class="neo-btn neo-btn-blue px-5 py-2.5 text-sm sm:text-base">🧮 Kalkulačka</button>
+              <button type="submit" class="neo-btn neo-btn-primary px-6 py-2.5 text-sm sm:text-base">Odeslat odhad ↵</button>
+            </div>
+          </form>
+          <div id="hintBox" class="hidden rounded-xl bg-amber-50 border-2 border-[#111827] p-4 text-xs sm:text-sm text-gray-800">
+            <span class="font-bold text-[#D97706]">Nápověda (-50 b.):</span> <span id="hintText"></span>
+          </div>
+        </div>
+
+        <div id="revealPane" class="hidden space-y-6">
+          <div class="space-y-1 pr-32">
+            <span id="revealStatusTag" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border-2 border-[#111827] bg-emerald-100 text-[#059669]">Vyhodnocení</span>
+            <h2 id="revealHeadline" class="font-display font-bold text-2xl sm:text-3xl pt-1">Výborný odhad!</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl border-2 border-[#111827] bg-gray-50 p-4">
+              <div class="text-xs font-bold uppercase text-gray-500">Tvůj odhad</div>
+              <div id="revGuess" class="font-display font-bold text-xl sm:text-2xl mt-1">—</div>
+            </div>
+            <div class="rounded-xl border-2 border-[#111827] bg-emerald-50 p-4">
+              <div class="text-xs font-bold uppercase text-[#059669]">Správná odpověď</div>
+              <div id="revActual" class="font-display font-bold text-xl sm:text-2xl text-[#047857] mt-1">—</div>
+            </div>
+            <div class="rounded-xl border-2 border-[#111827] bg-blue-50 p-4">
+              <div class="text-xs font-bold uppercase text-[#2563EB]">Body (max 1 000)</div>
+              <div class="font-display font-bold text-xl sm:text-2xl text-[#1D4ED8] mt-1"><span id="revPoints">0</span> / 1 000</div>
+              <div id="revDiff" class="text-[11px] font-semibold text-gray-600 mt-0.5"></div>
+            </div>
+          </div>
+          <div class="rounded-xl border-2 border-[#111827] bg-white p-4 text-sm text-gray-700">
+            <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Vysvětlení</div>
+            <p id="revExplanation"></p>
+          </div>
+          <div class="flex justify-end">
+            <button id="nextQuestionBtn" type="button" class="neo-btn neo-btn-blue px-6 py-2.5 text-sm sm:text-base"><span id="nextQuestionBtnText">Další otázka</span> →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VÝSLEDKY -->
+    <section id="resultsScreen" class="hidden screen-enter space-y-5">
+      <div class="neo-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-gray-100 pb-5">
+          <div>
+            <div id="resEditionTag" class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Výsledek výzvy</div>
+            <div class="flex items-baseline gap-2">
+              <span id="resTotalScore" class="font-display font-bold text-4xl sm:text-5xl text-[#059669]">0</span>
+              <span class="font-display font-bold text-xl text-gray-400">/ 3 000 b.</span>
+            </div>
+            <p id="resVerdict" class="text-sm font-semibold text-gray-700 mt-1">Hodnocení</p>
+          </div>
+          <div id="resPercentilePill" class="px-4 py-2 rounded-full border-2 border-[#111827] bg-blue-50 text-[#2563EB] font-display font-bold text-sm">Lepší než 50 % hráčů</div>
+        </div>
+
+        <div class="rounded-xl border-2 border-[#111827] bg-[#F9FAFB] p-4 sm:p-5 space-y-3">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Porovnání skóre s ostatními hráči (0–3 000 b.)</span>
+            <span id="resPlayerCount" class="text-gray-500">1 240 hráčů</span>
+          </div>
+          <svg id="resultsChart" viewBox="0 0 600 185" class="w-full h-auto block"></svg>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">Přehled všech 3 otázek</h3>
+          <div id="resQuestionsList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button id="shareResultBtn" type="button" class="neo-btn neo-btn-primary px-5 py-2.5 text-sm">Kopírovat výsledek</button>
+          <div class="flex gap-2.5">
+            <button id="resToArchiveBtn" type="button" class="neo-btn neo-btn-white px-4 py-2.5 text-sm">Do archivu</button>
+            <button id="resToHomeBtn" type="button" class="neo-btn neo-btn-blue px-4 py-2.5 text-sm">Zpět na úvod</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- KALKULAČKA -->
+  <div id="calcModal" class="hidden fixed inset-0 z-50 bg-[#111827]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="neo-card w-full max-w-[300px] p-4 space-y-3 screen-enter">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-gray-600">Kalkulačka</span>
+        <button id="closeCalcBtn" type="button" class="text-sm font-bold text-gray-500 px-2 py-0.5">✕</button>
+      </div>
+      <div class="rounded-xl border-2 border-[#111827] bg-gray-50 px-3 py-2 text-right">
+        <div id="calcExpr" class="text-xs font-mono text-gray-400 min-h-[16px] truncate"></div>
+        <div id="calcDisplay" class="font-display font-bold text-2xl truncate">0</div>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5">
+        <button type="button" data-calc="C" class="calc-key calc-key-clear">C</button>
+        <button type="button" data-calc="B" class="calc-key">⌫</button>
+        <button type="button" data-calc="(" class="calc-key">(</button>
+        <button type="button" data-calc="/" class="calc-key calc-key-op">÷</button>
+        <button type="button" data-calc="7" class="calc-key">7</button>
+        <button type="button" data-calc="8" class="calc-key">8</button>
+        <button type="button" data-calc="9" class="calc-key">9</button>
+        <button type="button" data-calc="*" class="calc-key calc-key-op">×</button>
+        <button type="button" data-calc="4" class="calc-key">4</button>
+        <button type="button" data-calc="5" class="calc-key">5</button>
+        <button type="button" data-calc="6" class="calc-key">6</button>
+        <button type="button" data-calc="-" class="calc-key calc-key-op">−</button>
+        <button type="button" data-calc="1" class="calc-key">1</button>
+        <button type="button" data-calc="2" class="calc-key">2</button>
+        <button type="button" data-calc="3" class="calc-key">3</button>
+        <button type="button" data-calc="+" class="calc-key calc-key-op">+</button>
+        <button type="button" data-calc="0" class="calc-key col-span-2">0</button>
+        <button type="button" data-calc="." class="calc-key">.</button>
+        <button type="button" data-calc="=" class="calc-key calc-key-eq">=</button>
+      </div>
+      <button id="insertCalcBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#111827] text-white text-xs font-bold">Vložit výsledek do pole odhadu</button>
+    </div>
+  </div>
+
+  <!-- NÁPOVĚDA MODAL -->
+  <div id="hintModal" class="hidden fixed inset-0 z-50 bg-[#111827]/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="neo-card w-full max-w-md p-6 space-y-4 screen-enter">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 border-2 border-[#111827] flex items-center justify-center text-lg">💡</div>
+        <div>
+          <h3 class="font-display font-bold text-lg">Odemknout nápovědu?</h3>
+          <p class="text-sm text-gray-600">Zobrazení nápovědy tě bude stát <strong>50 bodů</strong>.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5">
+        <button id="cancelHintBtn" type="button" class="neo-btn neo-btn-white px-4 py-2 text-sm">Zrušit</button>
+        <button id="confirmHintBtn" type="button" class="neo-btn neo-btn-primary px-4 py-2 text-sm" style="background:#D97706;">Ano, zobrazit (-50 b.)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#111827] text-white text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200">Výsledek zkopírován!</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DAILY_SETS = [
+      {
+            "date": "2026-11-09",
+            "theme": "Pondělní start",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik minut strávíš v kině na 4 filmech po 105 minutách?",
+                        "unit": "minut",
+                        "answer": 420,
+                        "hint": "Rozlož si 105 na 100 + 5.",
+                        "explanation": "4 × 105 = 420 min."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik dní má přestupný rok?",
+                        "unit": "dní",
+                        "answer": 366,
+                        "hint": "O jeden den více než běžný rok.",
+                        "explanation": "Přestupný rok má 366 dní (únor má 29 dní)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik korun zaplatíš za 14 káv po 65 Kč?",
+                        "unit": "Kč",
+                        "answer": 910,
+                        "hint": "Vynásob počet káv 65.",
+                        "explanation": "14 × 65 Kč = 910 Kč."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-10",
+            "theme": "Úterní věda",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik metrů by měřila řada 7 běžných školních tužek položených za sebou?",
+                        "unit": "metrů",
+                        "answer": 1.26,
+                        "hint": "Jedna nová tužka má zhruba 18 cm.",
+                        "explanation": "7 × 0,18 m = 1.26 m."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik minut přibližně trvá, než světlo ze Slunce dorazí na Zemi?",
+                        "unit": "minut",
+                        "answer": 8.3,
+                        "hint": "Je to lehce přes 8 minut.",
+                        "explanation": "Světlo urazí vzdálenost 1 AU za přibližně 8 minut a 20 sekund (8,3 min)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik kostí má tělo dospělého člověka?",
+                        "unit": "kostí",
+                        "answer": 206,
+                        "hint": "Těsně nad 200 kostí.",
+                        "explanation": "Dospělý člověk má standardně 206 kostí."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-11",
+            "theme": "Středeční svět",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů ujede auto za 10 hodin při průměrné rychlosti 90 km/h?",
+                        "unit": "km",
+                        "answer": 900,
+                        "hint": "Vynásob čas rychlostí.",
+                        "explanation": "10 × 90 = 900 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Eiffelova věž včetně antény?",
+                        "unit": "metrů",
+                        "answer": 330,
+                        "hint": "Kolem 330 metrů.",
+                        "explanation": "Po přidání nové antény v roce 2022 měří Eiffelova věž 330 metrů."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik metrů čtverečních má fotbalové hřiště pro mezinárodní zápasy (105 × 68 m)?",
+                        "unit": "m²",
+                        "answer": 7140,
+                        "hint": "Zhruba 105 × 68.",
+                        "explanation": "105 × 68 = 7 140 m²."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-12",
+            "theme": "Čtvrteční technika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik gigabajtů (GB) je dohromady v 13 balíčcích po 128 GB?",
+                        "unit": "GB",
+                        "answer": 1664,
+                        "hint": "Násob 128.",
+                        "explanation": "13 × 128 = 1664 GB."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "V jakém roce byl představen první iPhone?",
+                        "unit": "rok",
+                        "answer": 2007,
+                        "hint": "Bylo to v druhé polovině nultých let.",
+                        "explanation": "Steve Jobs představil první iPhone v roce 2007."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik wattů má běžná rychlovarná konvice?",
+                        "unit": "W",
+                        "answer": 2000,
+                        "hint": "Zhruba 2 kW.",
+                        "explanation": "Běžná domácí rychlovarná konvice má příkon kolem 2 000 W."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-13",
+            "theme": "Páteční Česko",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů měří okružní trasa dlouhá 16 km, když ji projedeš 3×?",
+                        "unit": "km",
+                        "answer": 48,
+                        "hint": "Vynásob délku třemi.",
+                        "explanation": "16 × 3 = 48 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Sněžka?",
+                        "unit": "metrů",
+                        "answer": 1603,
+                        "hint": "Nejvyšší hora Česka.",
+                        "explanation": "Sněžka má nadmořskou výšku 1 603 m n. m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik oblouků má Karlův most v Praze?",
+                        "unit": "oblouků",
+                        "answer": 16,
+                        "hint": "Sudé číslo mezi 14 a 18.",
+                        "explanation": "Karlův most má 16 oblouků."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-14",
+            "theme": "Sobotní praktika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik litrů vody proteče sprchou za 19 minut (cca 10 l/min)?",
+                        "unit": "litrů",
+                        "answer": 190,
+                        "hint": "Průtok je kolem 10 l/min.",
+                        "explanation": "19 × 10 = 190 l."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik centimetrů měří na výšku běžná 1,5litrová PET láhev?",
+                        "unit": "cm",
+                        "answer": 32,
+                        "hint": "Něco málo přes 30 cm.",
+                        "explanation": "Standardní 1,5l láhev má asi 31–33 cm."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik gramů váží jedna klasická tabulka hořké čokolády?",
+                        "unit": "gramů",
+                        "answer": 100,
+                        "hint": "Nejběžnější standardní gramáž.",
+                        "explanation": "Standardní tabulka má 100 g."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-15",
+            "theme": "Nedělní mix",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik korun zaplatíš za 4 pizz po 225 Kč?",
+                        "unit": "Kč",
+                        "answer": 900,
+                        "hint": "Rozlož si 225 na 200 + 25.",
+                        "explanation": "4 × 225 Kč = 900 Kč."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří největší hloubka přehrady Orlík (přibližně)?",
+                        "unit": "metrů",
+                        "answer": 74,
+                        "hint": "Je to přes 70 metrů.",
+                        "explanation": "Maximální hloubka Orlíku je přibližně 74 m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik sekund trvá zhruba jízda výtahem do 10. patra v paneláku?",
+                        "unit": "sekund",
+                        "answer": 30,
+                        "hint": "Běžný výtah jede kolem 1 m/s.",
+                        "explanation": "Cesta do 10. patra trvá zhruba 30 s."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-16",
+            "theme": "Pondělní start",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik minut strávíš v kině na 7 filmech po 105 minutách?",
+                        "unit": "minut",
+                        "answer": 735,
+                        "hint": "Rozlož si 105 na 100 + 5.",
+                        "explanation": "7 × 105 = 735 min."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik dní má přestupný rok?",
+                        "unit": "dní",
+                        "answer": 366,
+                        "hint": "O jeden den více než běžný rok.",
+                        "explanation": "Přestupný rok má 366 dní (únor má 29 dní)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik korun zaplatíš za 17 káv po 65 Kč?",
+                        "unit": "Kč",
+                        "answer": 1105,
+                        "hint": "Vynásob počet káv 65.",
+                        "explanation": "17 × 65 Kč = 1105 Kč."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-17",
+            "theme": "Úterní věda",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik metrů by měřila řada 10 běžných školních tužek položených za sebou?",
+                        "unit": "metrů",
+                        "answer": 1.8,
+                        "hint": "Jedna nová tužka má zhruba 18 cm.",
+                        "explanation": "10 × 0,18 m = 1.8 m."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik minut přibližně trvá, než světlo ze Slunce dorazí na Zemi?",
+                        "unit": "minut",
+                        "answer": 8.3,
+                        "hint": "Je to lehce přes 8 minut.",
+                        "explanation": "Světlo urazí vzdálenost 1 AU za přibližně 8 minut a 20 sekund (8,3 min)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik kostí má tělo dospělého člověka?",
+                        "unit": "kostí",
+                        "answer": 206,
+                        "hint": "Těsně nad 200 kostí.",
+                        "explanation": "Dospělý člověk má standardně 206 kostí."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-18",
+            "theme": "Středeční svět",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů ujede auto za 13 hodin při průměrné rychlosti 90 km/h?",
+                        "unit": "km",
+                        "answer": 1170,
+                        "hint": "Vynásob čas rychlostí.",
+                        "explanation": "13 × 90 = 1170 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Eiffelova věž včetně antény?",
+                        "unit": "metrů",
+                        "answer": 330,
+                        "hint": "Kolem 330 metrů.",
+                        "explanation": "Po přidání nové antény v roce 2022 měří Eiffelova věž 330 metrů."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik metrů čtverečních má fotbalové hřiště pro mezinárodní zápasy (105 × 68 m)?",
+                        "unit": "m²",
+                        "answer": 7140,
+                        "hint": "Zhruba 105 × 68.",
+                        "explanation": "105 × 68 = 7 140 m²."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-19",
+            "theme": "Čtvrteční technika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik gigabajtů (GB) je dohromady v 16 balíčcích po 128 GB?",
+                        "unit": "GB",
+                        "answer": 2048,
+                        "hint": "Násob 128.",
+                        "explanation": "16 × 128 = 2048 GB."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "V jakém roce byl představen první iPhone?",
+                        "unit": "rok",
+                        "answer": 2007,
+                        "hint": "Bylo to v druhé polovině nultých let.",
+                        "explanation": "Steve Jobs představil první iPhone v roce 2007."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik wattů má běžná rychlovarná konvice?",
+                        "unit": "W",
+                        "answer": 2000,
+                        "hint": "Zhruba 2 kW.",
+                        "explanation": "Běžná domácí rychlovarná konvice má příkon kolem 2 000 W."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-20",
+            "theme": "Páteční Česko",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů měří okružní trasa dlouhá 19 km, když ji projedeš 3×?",
+                        "unit": "km",
+                        "answer": 57,
+                        "hint": "Vynásob délku třemi.",
+                        "explanation": "19 × 3 = 57 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Sněžka?",
+                        "unit": "metrů",
+                        "answer": 1603,
+                        "hint": "Nejvyšší hora Česka.",
+                        "explanation": "Sněžka má nadmořskou výšku 1 603 m n. m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik oblouků má Karlův most v Praze?",
+                        "unit": "oblouků",
+                        "answer": 16,
+                        "hint": "Sudé číslo mezi 14 a 18.",
+                        "explanation": "Karlův most má 16 oblouků."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-21",
+            "theme": "Sobotní praktika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik litrů vody proteče sprchou za 4 minut (cca 10 l/min)?",
+                        "unit": "litrů",
+                        "answer": 40,
+                        "hint": "Průtok je kolem 10 l/min.",
+                        "explanation": "4 × 10 = 40 l."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik centimetrů měří na výšku běžná 1,5litrová PET láhev?",
+                        "unit": "cm",
+                        "answer": 32,
+                        "hint": "Něco málo přes 30 cm.",
+                        "explanation": "Standardní 1,5l láhev má asi 31–33 cm."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik gramů váží jedna klasická tabulka hořké čokolády?",
+                        "unit": "gramů",
+                        "answer": 100,
+                        "hint": "Nejběžnější standardní gramáž.",
+                        "explanation": "Standardní tabulka má 100 g."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-22",
+            "theme": "Nedělní mix",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik korun zaplatíš za 7 pizz po 225 Kč?",
+                        "unit": "Kč",
+                        "answer": 1575,
+                        "hint": "Rozlož si 225 na 200 + 25.",
+                        "explanation": "7 × 225 Kč = 1575 Kč."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří největší hloubka přehrady Orlík (přibližně)?",
+                        "unit": "metrů",
+                        "answer": 74,
+                        "hint": "Je to přes 70 metrů.",
+                        "explanation": "Maximální hloubka Orlíku je přibližně 74 m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik sekund trvá zhruba jízda výtahem do 10. patra v paneláku?",
+                        "unit": "sekund",
+                        "answer": 30,
+                        "hint": "Běžný výtah jede kolem 1 m/s.",
+                        "explanation": "Cesta do 10. patra trvá zhruba 30 s."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-23",
+            "theme": "Pondělní start",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik minut strávíš v kině na 10 filmech po 105 minutách?",
+                        "unit": "minut",
+                        "answer": 1050,
+                        "hint": "Rozlož si 105 na 100 + 5.",
+                        "explanation": "10 × 105 = 1050 min."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik dní má přestupný rok?",
+                        "unit": "dní",
+                        "answer": 366,
+                        "hint": "O jeden den více než běžný rok.",
+                        "explanation": "Přestupný rok má 366 dní (únor má 29 dní)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik korun zaplatíš za 20 káv po 65 Kč?",
+                        "unit": "Kč",
+                        "answer": 1300,
+                        "hint": "Vynásob počet káv 65.",
+                        "explanation": "20 × 65 Kč = 1300 Kč."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-24",
+            "theme": "Úterní věda",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik metrů by měřila řada 13 běžných školních tužek položených za sebou?",
+                        "unit": "metrů",
+                        "answer": 2.34,
+                        "hint": "Jedna nová tužka má zhruba 18 cm.",
+                        "explanation": "13 × 0,18 m = 2.34 m."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik minut přibližně trvá, než světlo ze Slunce dorazí na Zemi?",
+                        "unit": "minut",
+                        "answer": 8.3,
+                        "hint": "Je to lehce přes 8 minut.",
+                        "explanation": "Světlo urazí vzdálenost 1 AU za přibližně 8 minut a 20 sekund (8,3 min)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik kostí má tělo dospělého člověka?",
+                        "unit": "kostí",
+                        "answer": 206,
+                        "hint": "Těsně nad 200 kostí.",
+                        "explanation": "Dospělý člověk má standardně 206 kostí."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-25",
+            "theme": "Středeční svět",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů ujede auto za 16 hodin při průměrné rychlosti 90 km/h?",
+                        "unit": "km",
+                        "answer": 1440,
+                        "hint": "Vynásob čas rychlostí.",
+                        "explanation": "16 × 90 = 1440 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Eiffelova věž včetně antény?",
+                        "unit": "metrů",
+                        "answer": 330,
+                        "hint": "Kolem 330 metrů.",
+                        "explanation": "Po přidání nové antény v roce 2022 měří Eiffelova věž 330 metrů."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik metrů čtverečních má fotbalové hřiště pro mezinárodní zápasy (105 × 68 m)?",
+                        "unit": "m²",
+                        "answer": 7140,
+                        "hint": "Zhruba 105 × 68.",
+                        "explanation": "105 × 68 = 7 140 m²."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-26",
+            "theme": "Čtvrteční technika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik gigabajtů (GB) je dohromady v 19 balíčcích po 128 GB?",
+                        "unit": "GB",
+                        "answer": 2432,
+                        "hint": "Násob 128.",
+                        "explanation": "19 × 128 = 2432 GB."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "V jakém roce byl představen první iPhone?",
+                        "unit": "rok",
+                        "answer": 2007,
+                        "hint": "Bylo to v druhé polovině nultých let.",
+                        "explanation": "Steve Jobs představil první iPhone v roce 2007."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik wattů má běžná rychlovarná konvice?",
+                        "unit": "W",
+                        "answer": 2000,
+                        "hint": "Zhruba 2 kW.",
+                        "explanation": "Běžná domácí rychlovarná konvice má příkon kolem 2 000 W."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-27",
+            "theme": "Páteční Česko",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů měří okružní trasa dlouhá 4 km, když ji projedeš 3×?",
+                        "unit": "km",
+                        "answer": 12,
+                        "hint": "Vynásob délku třemi.",
+                        "explanation": "4 × 3 = 12 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Sněžka?",
+                        "unit": "metrů",
+                        "answer": 1603,
+                        "hint": "Nejvyšší hora Česka.",
+                        "explanation": "Sněžka má nadmořskou výšku 1 603 m n. m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik oblouků má Karlův most v Praze?",
+                        "unit": "oblouků",
+                        "answer": 16,
+                        "hint": "Sudé číslo mezi 14 a 18.",
+                        "explanation": "Karlův most má 16 oblouků."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-28",
+            "theme": "Sobotní praktika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik litrů vody proteče sprchou za 7 minut (cca 10 l/min)?",
+                        "unit": "litrů",
+                        "answer": 70,
+                        "hint": "Průtok je kolem 10 l/min.",
+                        "explanation": "7 × 10 = 70 l."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik centimetrů měří na výšku běžná 1,5litrová PET láhev?",
+                        "unit": "cm",
+                        "answer": 32,
+                        "hint": "Něco málo přes 30 cm.",
+                        "explanation": "Standardní 1,5l láhev má asi 31–33 cm."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik gramů váží jedna klasická tabulka hořké čokolády?",
+                        "unit": "gramů",
+                        "answer": 100,
+                        "hint": "Nejběžnější standardní gramáž.",
+                        "explanation": "Standardní tabulka má 100 g."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-29",
+            "theme": "Nedělní mix",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik korun zaplatíš za 10 pizz po 225 Kč?",
+                        "unit": "Kč",
+                        "answer": 2250,
+                        "hint": "Rozlož si 225 na 200 + 25.",
+                        "explanation": "10 × 225 Kč = 2250 Kč."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří největší hloubka přehrady Orlík (přibližně)?",
+                        "unit": "metrů",
+                        "answer": 74,
+                        "hint": "Je to přes 70 metrů.",
+                        "explanation": "Maximální hloubka Orlíku je přibližně 74 m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik sekund trvá zhruba jízda výtahem do 10. patra v paneláku?",
+                        "unit": "sekund",
+                        "answer": 30,
+                        "hint": "Běžný výtah jede kolem 1 m/s.",
+                        "explanation": "Cesta do 10. patra trvá zhruba 30 s."
+                  }
+            ]
+      },
+      {
+            "date": "2026-11-30",
+            "theme": "Pondělní start",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik minut strávíš v kině na 13 filmech po 105 minutách?",
+                        "unit": "minut",
+                        "answer": 1365,
+                        "hint": "Rozlož si 105 na 100 + 5.",
+                        "explanation": "13 × 105 = 1365 min."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik dní má přestupný rok?",
+                        "unit": "dní",
+                        "answer": 366,
+                        "hint": "O jeden den více než běžný rok.",
+                        "explanation": "Přestupný rok má 366 dní (únor má 29 dní)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik korun zaplatíš za 5 káv po 65 Kč?",
+                        "unit": "Kč",
+                        "answer": 325,
+                        "hint": "Vynásob počet káv 65.",
+                        "explanation": "5 × 65 Kč = 325 Kč."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-01",
+            "theme": "Úterní věda",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik metrů by měřila řada 16 běžných školních tužek položených za sebou?",
+                        "unit": "metrů",
+                        "answer": 2.88,
+                        "hint": "Jedna nová tužka má zhruba 18 cm.",
+                        "explanation": "16 × 0,18 m = 2.88 m."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik minut přibližně trvá, než světlo ze Slunce dorazí na Zemi?",
+                        "unit": "minut",
+                        "answer": 8.3,
+                        "hint": "Je to lehce přes 8 minut.",
+                        "explanation": "Světlo urazí vzdálenost 1 AU za přibližně 8 minut a 20 sekund (8,3 min)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik kostí má tělo dospělého člověka?",
+                        "unit": "kostí",
+                        "answer": 206,
+                        "hint": "Těsně nad 200 kostí.",
+                        "explanation": "Dospělý člověk má standardně 206 kostí."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-02",
+            "theme": "Středeční svět",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů ujede auto za 19 hodin při průměrné rychlosti 90 km/h?",
+                        "unit": "km",
+                        "answer": 1710,
+                        "hint": "Vynásob čas rychlostí.",
+                        "explanation": "19 × 90 = 1710 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Eiffelova věž včetně antény?",
+                        "unit": "metrů",
+                        "answer": 330,
+                        "hint": "Kolem 330 metrů.",
+                        "explanation": "Po přidání nové antény v roce 2022 měří Eiffelova věž 330 metrů."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik metrů čtverečních má fotbalové hřiště pro mezinárodní zápasy (105 × 68 m)?",
+                        "unit": "m²",
+                        "answer": 7140,
+                        "hint": "Zhruba 105 × 68.",
+                        "explanation": "105 × 68 = 7 140 m²."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-03",
+            "theme": "Čtvrteční technika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik gigabajtů (GB) je dohromady v 4 balíčcích po 128 GB?",
+                        "unit": "GB",
+                        "answer": 512,
+                        "hint": "Násob 128.",
+                        "explanation": "4 × 128 = 512 GB."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "V jakém roce byl představen první iPhone?",
+                        "unit": "rok",
+                        "answer": 2007,
+                        "hint": "Bylo to v druhé polovině nultých let.",
+                        "explanation": "Steve Jobs představil první iPhone v roce 2007."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik wattů má běžná rychlovarná konvice?",
+                        "unit": "W",
+                        "answer": 2000,
+                        "hint": "Zhruba 2 kW.",
+                        "explanation": "Běžná domácí rychlovarná konvice má příkon kolem 2 000 W."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-04",
+            "theme": "Páteční Česko",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů měří okružní trasa dlouhá 7 km, když ji projedeš 3×?",
+                        "unit": "km",
+                        "answer": 21,
+                        "hint": "Vynásob délku třemi.",
+                        "explanation": "7 × 3 = 21 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Sněžka?",
+                        "unit": "metrů",
+                        "answer": 1603,
+                        "hint": "Nejvyšší hora Česka.",
+                        "explanation": "Sněžka má nadmořskou výšku 1 603 m n. m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik oblouků má Karlův most v Praze?",
+                        "unit": "oblouků",
+                        "answer": 16,
+                        "hint": "Sudé číslo mezi 14 a 18.",
+                        "explanation": "Karlův most má 16 oblouků."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-05",
+            "theme": "Sobotní praktika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik litrů vody proteče sprchou za 10 minut (cca 10 l/min)?",
+                        "unit": "litrů",
+                        "answer": 100,
+                        "hint": "Průtok je kolem 10 l/min.",
+                        "explanation": "10 × 10 = 100 l."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik centimetrů měří na výšku běžná 1,5litrová PET láhev?",
+                        "unit": "cm",
+                        "answer": 32,
+                        "hint": "Něco málo přes 30 cm.",
+                        "explanation": "Standardní 1,5l láhev má asi 31–33 cm."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik gramů váží jedna klasická tabulka hořké čokolády?",
+                        "unit": "gramů",
+                        "answer": 100,
+                        "hint": "Nejběžnější standardní gramáž.",
+                        "explanation": "Standardní tabulka má 100 g."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-06",
+            "theme": "Nedělní mix",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik korun zaplatíš za 13 pizz po 225 Kč?",
+                        "unit": "Kč",
+                        "answer": 2925,
+                        "hint": "Rozlož si 225 na 200 + 25.",
+                        "explanation": "13 × 225 Kč = 2925 Kč."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří největší hloubka přehrady Orlík (přibližně)?",
+                        "unit": "metrů",
+                        "answer": 74,
+                        "hint": "Je to přes 70 metrů.",
+                        "explanation": "Maximální hloubka Orlíku je přibližně 74 m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik sekund trvá zhruba jízda výtahem do 10. patra v paneláku?",
+                        "unit": "sekund",
+                        "answer": 30,
+                        "hint": "Běžný výtah jede kolem 1 m/s.",
+                        "explanation": "Cesta do 10. patra trvá zhruba 30 s."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-07",
+            "theme": "Pondělní start",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik minut strávíš v kině na 16 filmech po 105 minutách?",
+                        "unit": "minut",
+                        "answer": 1680,
+                        "hint": "Rozlož si 105 na 100 + 5.",
+                        "explanation": "16 × 105 = 1680 min."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik dní má přestupný rok?",
+                        "unit": "dní",
+                        "answer": 366,
+                        "hint": "O jeden den více než běžný rok.",
+                        "explanation": "Přestupný rok má 366 dní (únor má 29 dní)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik korun zaplatíš za 8 káv po 65 Kč?",
+                        "unit": "Kč",
+                        "answer": 520,
+                        "hint": "Vynásob počet káv 65.",
+                        "explanation": "8 × 65 Kč = 520 Kč."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-08",
+            "theme": "Úterní věda",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik metrů by měřila řada 19 běžných školních tužek položených za sebou?",
+                        "unit": "metrů",
+                        "answer": 3.42,
+                        "hint": "Jedna nová tužka má zhruba 18 cm.",
+                        "explanation": "19 × 0,18 m = 3.42 m."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik minut přibližně trvá, než světlo ze Slunce dorazí na Zemi?",
+                        "unit": "minut",
+                        "answer": 8.3,
+                        "hint": "Je to lehce přes 8 minut.",
+                        "explanation": "Světlo urazí vzdálenost 1 AU za přibližně 8 minut a 20 sekund (8,3 min)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik kostí má tělo dospělého člověka?",
+                        "unit": "kostí",
+                        "answer": 206,
+                        "hint": "Těsně nad 200 kostí.",
+                        "explanation": "Dospělý člověk má standardně 206 kostí."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-09",
+            "theme": "Středeční svět",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů ujede auto za 4 hodin při průměrné rychlosti 90 km/h?",
+                        "unit": "km",
+                        "answer": 360,
+                        "hint": "Vynásob čas rychlostí.",
+                        "explanation": "4 × 90 = 360 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Eiffelova věž včetně antény?",
+                        "unit": "metrů",
+                        "answer": 330,
+                        "hint": "Kolem 330 metrů.",
+                        "explanation": "Po přidání nové antény v roce 2022 měří Eiffelova věž 330 metrů."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik metrů čtverečních má fotbalové hřiště pro mezinárodní zápasy (105 × 68 m)?",
+                        "unit": "m²",
+                        "answer": 7140,
+                        "hint": "Zhruba 105 × 68.",
+                        "explanation": "105 × 68 = 7 140 m²."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-10",
+            "theme": "Čtvrteční technika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik gigabajtů (GB) je dohromady v 7 balíčcích po 128 GB?",
+                        "unit": "GB",
+                        "answer": 896,
+                        "hint": "Násob 128.",
+                        "explanation": "7 × 128 = 896 GB."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "V jakém roce byl představen první iPhone?",
+                        "unit": "rok",
+                        "answer": 2007,
+                        "hint": "Bylo to v druhé polovině nultých let.",
+                        "explanation": "Steve Jobs představil první iPhone v roce 2007."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik wattů má běžná rychlovarná konvice?",
+                        "unit": "W",
+                        "answer": 2000,
+                        "hint": "Zhruba 2 kW.",
+                        "explanation": "Běžná domácí rychlovarná konvice má příkon kolem 2 000 W."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-11",
+            "theme": "Páteční Česko",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů měří okružní trasa dlouhá 10 km, když ji projedeš 3×?",
+                        "unit": "km",
+                        "answer": 30,
+                        "hint": "Vynásob délku třemi.",
+                        "explanation": "10 × 3 = 30 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Sněžka?",
+                        "unit": "metrů",
+                        "answer": 1603,
+                        "hint": "Nejvyšší hora Česka.",
+                        "explanation": "Sněžka má nadmořskou výšku 1 603 m n. m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik oblouků má Karlův most v Praze?",
+                        "unit": "oblouků",
+                        "answer": 16,
+                        "hint": "Sudé číslo mezi 14 a 18.",
+                        "explanation": "Karlův most má 16 oblouků."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-12",
+            "theme": "Sobotní praktika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik litrů vody proteče sprchou za 13 minut (cca 10 l/min)?",
+                        "unit": "litrů",
+                        "answer": 130,
+                        "hint": "Průtok je kolem 10 l/min.",
+                        "explanation": "13 × 10 = 130 l."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik centimetrů měří na výšku běžná 1,5litrová PET láhev?",
+                        "unit": "cm",
+                        "answer": 32,
+                        "hint": "Něco málo přes 30 cm.",
+                        "explanation": "Standardní 1,5l láhev má asi 31–33 cm."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik gramů váží jedna klasická tabulka hořké čokolády?",
+                        "unit": "gramů",
+                        "answer": 100,
+                        "hint": "Nejběžnější standardní gramáž.",
+                        "explanation": "Standardní tabulka má 100 g."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-13",
+            "theme": "Nedělní mix",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik korun zaplatíš za 16 pizz po 225 Kč?",
+                        "unit": "Kč",
+                        "answer": 3600,
+                        "hint": "Rozlož si 225 na 200 + 25.",
+                        "explanation": "16 × 225 Kč = 3600 Kč."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří největší hloubka přehrady Orlík (přibližně)?",
+                        "unit": "metrů",
+                        "answer": 74,
+                        "hint": "Je to přes 70 metrů.",
+                        "explanation": "Maximální hloubka Orlíku je přibližně 74 m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik sekund trvá zhruba jízda výtahem do 10. patra v paneláku?",
+                        "unit": "sekund",
+                        "answer": 30,
+                        "hint": "Běžný výtah jede kolem 1 m/s.",
+                        "explanation": "Cesta do 10. patra trvá zhruba 30 s."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-14",
+            "theme": "Pondělní start",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik minut strávíš v kině na 19 filmech po 105 minutách?",
+                        "unit": "minut",
+                        "answer": 1995,
+                        "hint": "Rozlož si 105 na 100 + 5.",
+                        "explanation": "19 × 105 = 1995 min."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik dní má přestupný rok?",
+                        "unit": "dní",
+                        "answer": 366,
+                        "hint": "O jeden den více než běžný rok.",
+                        "explanation": "Přestupný rok má 366 dní (únor má 29 dní)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik korun zaplatíš za 11 káv po 65 Kč?",
+                        "unit": "Kč",
+                        "answer": 715,
+                        "hint": "Vynásob počet káv 65.",
+                        "explanation": "11 × 65 Kč = 715 Kč."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-15",
+            "theme": "Úterní věda",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik metrů by měřila řada 4 běžných školních tužek položených za sebou?",
+                        "unit": "metrů",
+                        "answer": 0.72,
+                        "hint": "Jedna nová tužka má zhruba 18 cm.",
+                        "explanation": "4 × 0,18 m = 0.72 m."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik minut přibližně trvá, než světlo ze Slunce dorazí na Zemi?",
+                        "unit": "minut",
+                        "answer": 8.3,
+                        "hint": "Je to lehce přes 8 minut.",
+                        "explanation": "Světlo urazí vzdálenost 1 AU za přibližně 8 minut a 20 sekund (8,3 min)."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik kostí má tělo dospělého člověka?",
+                        "unit": "kostí",
+                        "answer": 206,
+                        "hint": "Těsně nad 200 kostí.",
+                        "explanation": "Dospělý člověk má standardně 206 kostí."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-16",
+            "theme": "Středeční svět",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů ujede auto za 7 hodin při průměrné rychlosti 90 km/h?",
+                        "unit": "km",
+                        "answer": 630,
+                        "hint": "Vynásob čas rychlostí.",
+                        "explanation": "7 × 90 = 630 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Eiffelova věž včetně antény?",
+                        "unit": "metrů",
+                        "answer": 330,
+                        "hint": "Kolem 330 metrů.",
+                        "explanation": "Po přidání nové antény v roce 2022 měří Eiffelova věž 330 metrů."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik metrů čtverečních má fotbalové hřiště pro mezinárodní zápasy (105 × 68 m)?",
+                        "unit": "m²",
+                        "answer": 7140,
+                        "hint": "Zhruba 105 × 68.",
+                        "explanation": "105 × 68 = 7 140 m²."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-17",
+            "theme": "Čtvrteční technika",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik gigabajtů (GB) je dohromady v 10 balíčcích po 128 GB?",
+                        "unit": "GB",
+                        "answer": 1280,
+                        "hint": "Násob 128.",
+                        "explanation": "10 × 128 = 1280 GB."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "V jakém roce byl představen první iPhone?",
+                        "unit": "rok",
+                        "answer": 2007,
+                        "hint": "Bylo to v druhé polovině nultých let.",
+                        "explanation": "Steve Jobs představil první iPhone v roce 2007."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik wattů má běžná rychlovarná konvice?",
+                        "unit": "W",
+                        "answer": 2000,
+                        "hint": "Zhruba 2 kW.",
+                        "explanation": "Běžná domácí rychlovarná konvice má příkon kolem 2 000 W."
+                  }
+            ]
+      },
+      {
+            "date": "2026-12-18",
+            "theme": "Páteční Česko",
+            "questions": [
+                  {
+                        "category": "Odhad + výpočet",
+                        "text": "Kolik kilometrů měří okružní trasa dlouhá 13 km, když ji projedeš 3×?",
+                        "unit": "km",
+                        "answer": 39,
+                        "hint": "Vynásob délku třemi.",
+                        "explanation": "13 × 3 = 39 km."
+                  },
+                  {
+                        "category": "Ověřitelná vědomost",
+                        "text": "Kolik metrů měří Sněžka?",
+                        "unit": "metrů",
+                        "answer": 1603,
+                        "hint": "Nejvyšší hora Česka.",
+                        "explanation": "Sněžka má nadmořskou výšku 1 603 m n. m."
+                  },
+                  {
+                        "category": "Praktický odhad",
+                        "text": "Kolik oblouků má Karlův most v Praze?",
+                        "unit": "oblouků",
+                        "answer": 16,
+                        "hint": "Sudé číslo mezi 14 a 18.",
+                        "explanation": "Karlův most má 16 oblouků."
+                  }
+            ]
+      }
+];
+
+      const TZ = 'Europe/Prague';
+      const QUESTION_LIMIT_SEC = 120;
+      const STORAGE_KEY = 'odhadni_cz_v8';
+      const THEME_BY_WEEKDAY = [
+        'Nedělní mix', 'Pondělní start', 'Úterní věda',
+        'Středeční svět', 'Čtvrteční technika', 'Páteční Česko', 'Sobotní praktika'
+      ];
+      const SHORT_DAYS = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
+
+      function getThemeForIso(iso) {
+        const p = iso.split('-').map(Number);
+        return THEME_BY_WEEKDAY[new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).getUTCDay()] || 'Denní výzva';
+      }
+      function getPragueIso(dateObj) {
+        try {
+          return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(dateObj || new Date());
+        } catch (err) {
+          const d = dateObj || new Date();
+          return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+      }
+      function diffDaysIso(a, b) {
+        const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+        return Math.round((Date.UTC(pa[0], pa[1] - 1, pa[2], 12) - Date.UTC(pb[0], pb[1] - 1, pb[2], 12)) / 86400000);
+      }
+      function addDaysIso(iso, delta) {
+        const p = iso.split('-').map(Number);
+        const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2] + delta, 12));
+        return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
+      }
+      function getTodaySetIndex() {
+        const todayIso = getPragueIso();
+        const foundIdx = DAILY_SETS.findIndex(s => s.date === todayIso);
+        return foundIdx >= 0 ? foundIdx : DAILY_SETS.length - 1;
+      }
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { streak: 0, lastDate: null, byDate: {} };
+          const p = JSON.parse(raw);
+          return { streak: Number(p.streak) || 0, lastDate: p.lastDate || null, byDate: p.byDate && typeof p.byDate === 'object' ? p.byDate : {} };
+        } catch (err) { return { streak: 0, lastDate: null, byDate: {} }; }
+      }
+      function saveData(data) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (err) {} }
+
+      const screens = {
+        landing: document.getElementById('landingScreen'),
+        archive: document.getElementById('archiveScreen'),
+        game: document.getElementById('gameScreen'),
+        results: document.getElementById('resultsScreen')
+      };
+      const state = { setIdx: 0, dateIso: '', qIdx: 0, results: [], timeLeft: QUESTION_LIMIT_SEC, timerId: null, locked: false, hintUsed: false };
+
+      function showScreen(name) {
+        stopTimer(); closeCalcModal(); closeHintModal();
+        Object.keys(screens).forEach(k => screens[k].classList.toggle('hidden', k !== name));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function formatNum(n) { return typeof n !== 'number' || isNaN(n) ? '0' : n.toLocaleString('cs-CZ', { maximumFractionDigits: 2 }); }
+      function parseNum(str) { return !str ? NaN : parseFloat(str.replace(/\s+/g, '').replace(',', '.')); }
+      function formatMMSS(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+      function streakWord(n) { return n === 1 ? 'den' : (n >= 2 && n <= 4 ? 'dny' : 'dní'); }
+
+      function scoreQuestion(guess, actual, timedOut) {
+        if (timedOut || isNaN(guess) || guess <= 0 || actual <= 0)
+          return { points: 0, verdict: timedOut ? 'Vypršel čas!' : 'Bez bodů', diffText: 'Bez platného odhadu', emoji: '🟥' };
+        const logDiff = Math.abs(Math.log10(guess / actual));
+        const points = Math.round(Math.max(0, 1 - Math.pow(logDiff / 1.2, 1.3)) * 1000);
+        const relPct = Math.round((Math.abs(guess - actual) / actual) * 100);
+        const diffText = relPct === 0 ? 'Přesná trefa!' : 'Odchylka ' + relPct + ' %';
+        let verdict = 'Dost vedle', emoji = '🟥';
+        if (points >= 900) { verdict = points === 1000 ? 'Dokonalý zásah!' : 'Výborný odhad!'; emoji = '🟩'; }
+        else if (points >= 650) { verdict = 'Velmi slušné!'; emoji = '🟨'; }
+        else if (points >= 350) { verdict = 'Trochu ulétlo'; emoji = '🟧'; }
+        return { points, verdict, diffText, emoji };
+      }
+
+      function renderWeekdayThemes() {
+        const grid = document.getElementById('weekdayThemesGrid');
+        if (!grid) return;
+        const todayIso = getPragueIso();
+        const p = todayIso.split('-').map(Number);
+        const todayWd = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).getUTCDay();
+        const order = [1, 2, 3, 4, 5, 6, 0];
+        grid.innerHTML = order.map(wd => {
+          const isToday = wd === todayWd;
+          return '<div class="rounded-xl border-2 border-[#111827] p-2 ' + (isToday ? 'bg-emerald-50' : 'bg-gray-50') + '">' +
+            '<div class="text-[11px] font-bold ' + (isToday ? 'text-[#059669]' : 'text-gray-500') + '">' + SHORT_DAYS[wd] + (isToday ? ' • Dnes' : '') + '</div>' +
+            '<div class="font-display font-bold text-xs text-[#111827] mt-0.5 leading-tight">' + THEME_BY_WEEKDAY[wd] + '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function refreshLanding() {
+        const data = loadData(), todayIso = getPragueIso(), todayIdx = getTodaySetIndex();
+        const todaySet = DAILY_SETS[todayIdx];
+        document.getElementById('landingStreakText').textContent = 'Série: ' + data.streak + ' ' + streakWord(data.streak);
+        document.getElementById('heroEditionText').textContent = 'Dnešní výzva #' + (todayIdx + 1) + ' • ' + (todaySet.theme || getThemeForIso(todayIso)) + ' • ' + todayIso;
+        document.getElementById('playTodayBtnText').textContent = data.byDate[todayIso] ? 'Zobrazit dnešní výsledek' : 'Hrát dnešní výzvu';
+        renderWeekdayThemes();
+      }
+
+      function renderWeeklyOverview(data, todayIso) {
+        const row = document.getElementById('weeklyDaysRow'), badge = document.getElementById('weeklyScoreBadge');
+        const p = todayIso.split('-').map(Number);
+        const wd = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).getUTCDay();
+        const mondayOffset = wd === 0 ? -6 : 1 - wd;
+        const labels = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
+        const scores = []; row.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+          const iso = addDaysIso(todayIso, mondayOffset + i), rec = data.byDate[iso], isToday = iso === todayIso;
+          if (rec && typeof rec.total === 'number') scores.push(rec.total);
+          const cell = document.createElement('div');
+          cell.className = 'rounded-xl border-2 border-[#111827] p-2 ' + (rec ? 'bg-emerald-50' : (isToday ? 'bg-blue-50' : 'bg-gray-50'));
+          cell.innerHTML = '<div class="text-[11px] font-bold text-gray-600">' + labels[i] + '</div><div class="font-display font-bold text-xs mt-0.5 ' + (rec ? 'text-[#059669]' : 'text-gray-400') + '">' + (rec ? rec.total.toLocaleString('cs-CZ') : (isToday ? 'Dnes' : '—')) + '</div>';
+          row.appendChild(cell);
+        }
+        scores.sort((a, b) => b - a);
+        badge.textContent = 'Top 3: ' + scores.slice(0, 3).reduce((a, b) => a + b, 0).toLocaleString('cs-CZ') + ' b. (' + scores.length + '/7 dní)';
+      }
+
+      function renderArchive() {
+        const data = loadData(), todayIso = getPragueIso();
+        renderWeeklyOverview(data, todayIso);
+        const grid = document.getElementById('archiveGrid'); grid.innerHTML = '';
+        const list = DAILY_SETS.slice().reverse();
+        document.getElementById('archiveCountText').textContent = 'Dostupné dny v archivu: ' + list.length + ' (všechny lze hrát)';
+        list.forEach(set => {
+          const origIdx = DAILY_SETS.findIndex(x => x.date === set.date), iso = set.date, rec = data.byDate[iso], isToday = iso === todayIso;
+          const card = document.createElement('button'); card.type = 'button';
+          card.className = 'neo-card-sm p-4 text-left flex flex-col justify-between gap-3 hover:bg-emerald-50/40 transition-colors cursor-pointer';
+          const statusHtml = rec
+            ? '<span class="text-xs font-bold text-[#059669]">Odehráno • ' + rec.total.toLocaleString('cs-CZ') + ' b.</span><span class="text-xs">' + rec.results.map(r => r.emoji).join('') + '</span>'
+            : (isToday ? '<span class="text-xs font-bold text-[#2563EB]">Dnešní výzva → Hrát</span>' : '<span class="text-xs font-bold text-[#2563EB]">Archivní den → Hrát</span>');
+          card.innerHTML =
+            '<div><div class="flex items-center justify-between gap-2 mb-1">' +
+              '<span class="font-display font-bold text-sm">Výzva #' + (origIdx + 1) + '</span>' +
+              (isToday ? '<span class="px-2 py-0.5 rounded-full bg-[#059669] text-white text-[10px] font-bold">Dnes</span>' : '<span class="text-[11px] font-mono text-gray-500">' + iso + '</span>') +
+            '</div><div class="inline-block px-2 py-0.5 mb-2 rounded-full bg-amber-50 border border-[#111827] text-[10px] font-bold text-[#111827]">' + (set.theme || getThemeForIso(iso)) + '</div>' +
+            '<p class="text-xs text-gray-600">' + set.questions[0].text + '</p></div>' +
+            '<div class="flex items-center justify-between pt-2 border-t border-gray-100">' + statusHtml + '</div>';
+          card.addEventListener('click', () => startDay(origIdx, iso));
+          grid.appendChild(card);
+        });
+        showScreen('archive');
+      }
+
+      function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+      function updateTimerUI() {
+        const t = document.getElementById('timerText'), b = document.getElementById('timerBar');
+        t.textContent = formatMMSS(state.timeLeft);
+        b.style.width = Math.max(0, Math.min(100, (state.timeLeft / QUESTION_LIMIT_SEC) * 100)) + '%';
+        b.style.backgroundColor = state.timeLeft <= 10 ? '#DC2626' : (state.timeLeft <= 30 ? '#D97706' : '#059669');
+        t.style.color = state.timeLeft <= 10 ? '#DC2626' : (state.timeLeft <= 30 ? '#D97706' : '#111827');
+      }
+      function startTimer() {
+        stopTimer(); state.timeLeft = QUESTION_LIMIT_SEC; updateTimerUI();
+        state.timerId = setInterval(() => {
+          if (state.locked) { stopTimer(); return; }
+          state.timeLeft -= 1; updateTimerUI();
+          if (state.timeLeft <= 0) { stopTimer(); lockAnswer(NaN, true); }
+        }, 1000);
+      }
+      function updateQBadges(activeIdx) {
+        for (let i = 0; i < 3; i++) {
+          document.getElementById('qBadge' + i).className = i === activeIdx
+            ? 'px-2.5 py-1 rounded-lg border-2 border-[#111827] text-xs font-display font-bold bg-[#059669] text-white'
+            : (i < activeIdx ? 'px-2.5 py-1 rounded-lg border-2 border-[#111827] text-xs font-display font-bold bg-emerald-100 text-[#059669]' : 'px-2.5 py-1 rounded-lg border-2 border-[#111827] text-xs font-display font-bold bg-gray-100 text-gray-500');
+        }
+      }
+      function startDay(setIdx, dateIso) {
+        const data = loadData(); state.setIdx = setIdx; state.dateIso = dateIso;
+        if (data.byDate[dateIso]) { renderResults(data.byDate[dateIso]); return; }
+        state.qIdx = 0; state.results = [];
+        document.getElementById('editionThemeGame').textContent = DAILY_SETS[setIdx].theme || getThemeForIso(dateIso);
+        showScreen('game'); showQuestion();
+      }
+      function showQuestion() {
+        const q = DAILY_SETS[state.setIdx].questions[state.qIdx];
+        state.locked = false; state.hintUsed = false;
+        document.getElementById('questionPane').classList.remove('hidden');
+        document.getElementById('revealPane').classList.add('hidden');
+        updateQBadges(state.qIdx);
+        document.getElementById('qNumberTag').textContent = 'Otázka ' + (state.qIdx + 1) + ' ze 3';
+        document.getElementById('qCategoryTag').textContent = q.category;
+        document.getElementById('qText').textContent = q.text;
+        document.getElementById('qUnitBadge').textContent = q.unit.toUpperCase();
+        document.getElementById('qUnitInside').textContent = q.unit.toUpperCase();
+        document.getElementById('hintText').textContent = q.hint;
+        document.getElementById('hintBox').classList.add('hidden');
+        const hb = document.getElementById('hintBtn'); hb.classList.remove('hidden'); hb.disabled = false;
+        document.getElementById('hintBtnText').textContent = 'Nápověda (-50 b.)';
+        const input = document.getElementById('guessInput'); input.value = '';
+        document.getElementById('guessError').classList.add('hidden');
+        startTimer(); setTimeout(() => input.focus(), 60);
+      }
+      function lockAnswer(guessVal, timedOut) {
+        if (state.locked) return;
+        state.locked = true; stopTimer(); closeCalcModal(); closeHintModal();
+        const q = DAILY_SETS[state.setIdx].questions[state.qIdx];
+        const raw = scoreQuestion(guessVal, q.answer, timedOut);
+        const pen = !timedOut && state.hintUsed;
+        const pts = timedOut ? 0 : Math.max(0, raw.points - (pen ? 50 : 0));
+        state.results.push({ text: q.text, unit: q.unit, guess: timedOut ? null : guessVal, actual: q.answer, points: pts, hintUsed: pen, diffText: raw.diffText, emoji: raw.emoji, timedOut });
+        document.getElementById('questionPane').classList.add('hidden');
+        document.getElementById('revealPane').classList.remove('hidden');
+        document.getElementById('hintBtn').classList.add('hidden');
+        document.getElementById('revealStatusTag').textContent = timedOut ? 'Čas vypršel' : raw.diffText;
+        document.getElementById('revealHeadline').textContent = raw.emoji + ' ' + raw.verdict;
+        document.getElementById('revGuess').textContent = timedOut ? '—' : formatNum(guessVal);
+        document.getElementById('revActual').textContent = formatNum(q.answer) + ' ' + q.unit;
+        document.getElementById('revPoints').textContent = pts.toLocaleString('cs-CZ');
+        document.getElementById('revDiff').textContent = pen ? raw.diffText + ' (po -50 b.)' : raw.diffText;
+        document.getElementById('revExplanation').textContent = q.explanation;
+        document.getElementById('nextQuestionBtnText').textContent = state.qIdx < 2 ? 'Další otázka' : 'Zobrazit výsledek';
+      }
+      function advanceGame() {
+        if (state.qIdx < 2) { state.qIdx += 1; showQuestion(); return; }
+        const total = state.results.reduce((a, r) => a + r.points, 0);
+        const rec = { day: state.setIdx + 1, dateIso: state.dateIso, theme: DAILY_SETS[state.setIdx].theme || getThemeForIso(state.dateIso), total, results: state.results };
+        const data = loadData(); data.byDate[state.dateIso] = rec;
+        const todayIso = getPragueIso();
+        if (state.dateIso === todayIso && data.lastDate !== todayIso) {
+          data.streak = data.lastDate === addDaysIso(todayIso, -1) ? data.streak + 1 : 1;
+          data.lastDate = todayIso;
+        }
+        saveData(data); renderResults(rec);
+      }
+      function seededRand(seed) { const x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
+      function buildDistribution(dayNum) {
+        const mean = 1650 + (seededRand(dayNum) - 0.5) * 320, std = 520 + (seededRand(dayNum + 13) - 0.5) * 120;
+        const players = 850 + Math.round(seededRand(dayNum + 37) * 1100), bins = []; let sum = 0;
+        for (let i = 0; i < 15; i++) { const z = ((i * 200 + 100) - mean) / std; const v = Math.exp(-0.5 * z * z) + 0.03; bins.push(v); sum += v; }
+        return { norm: bins.map(b => b / sum), players };
+      }
+      function renderResults(rec) {
+        document.getElementById('resEditionTag').textContent = 'Výzva #' + rec.day + ' • ' + (rec.theme || getThemeForIso(rec.dateIso)) + ' • ' + rec.dateIso;
+        document.getElementById('resTotalScore').textContent = rec.total.toLocaleString('cs-CZ');
+        document.getElementById('resVerdict').textContent = rec.total >= 2600 ? 'Absolutní legenda odhadů!' : (rec.total >= 2100 ? 'Parádní cit pro čísla!' : (rec.total >= 1500 ? 'Velmi slušný výkon.' : 'Zkus další den v archivu!'));
+        const dist = buildDistribution(rec.day);
+        let cum = 0;
+        for (let i = 0; i < dist.norm.length; i++) {
+          const lo = i * 200, hi = lo + 200;
+          if (rec.total >= hi) cum += dist.norm[i]; else if (rec.total > lo) { cum += dist.norm[i] * ((rec.total - lo) / 200); break; } else break;
+        }
+        const pct = Math.max(1, Math.min(99, Math.round(cum * 100)));
+        document.getElementById('resPlayerCount').textContent = dist.players.toLocaleString('cs-CZ') + ' hráčů';
+        document.getElementById('resPercentilePill').textContent = 'Lepší než ' + pct + ' % hráčů';
+        const svg = document.getElementById('resultsChart'), W = 600, H = 185, padL = 16, padR = 16, padT = 38, padB = 30, cw = W - padL - padR, ch = H - padT - padB;
+        const maxV = Math.max(...dist.norm), n = dist.norm.length, gap = 6, bw = (cw - gap * (n - 1)) / n;
+        let out = '<line x1="16" y1="' + (padT + ch) + '" x2="584" y2="' + (padT + ch) + '" stroke="#111827" stroke-width="2" />';
+        dist.norm.forEach((v, i) => {
+          const bh = Math.max(6, (v / maxV) * ch), x = padL + i * (bw + gap), y = padT + ch - bh, isMine = rec.total >= i * 200 && rec.total < (i + 1) * 200;
+          out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="5" fill="' + (isMine ? '#059669' : '#CBD5E1') + '" stroke="#111827" stroke-width="1.5" />';
+        });
+        svg.innerHTML = out;
+        const list = document.getElementById('resQuestionsList'); list.innerHTML = '';
+        rec.results.forEach((r, i) => {
+          const row = document.createElement('div');
+          row.className = 'rounded-xl border-2 border-[#111827] bg-white p-3.5 flex items-center justify-between gap-3';
+          row.innerHTML = '<div class="min-w-0 flex-1"><div class="font-bold text-sm">' + r.emoji + ' Q' + (i + 1) + ': ' + r.text + '</div><div class="text-xs text-gray-600">Tvůj tip: <strong>' + (r.timedOut ? 'Čas vypršel' : formatNum(r.guess)) + '</strong> · Správně: <strong>' + formatNum(r.actual) + ' ' + r.unit + '</strong></div></div><div class="px-3 py-1 rounded-lg bg-emerald-50 border-2 border-[#111827] font-display font-bold text-sm text-[#059669]">' + r.points.toLocaleString('cs-CZ') + ' b.</div>';
+          list.appendChild(row);
+        });
+        document.getElementById('shareResultBtn').dataset.share = 'Odhadni.cz #' + rec.day + ' (' + (rec.theme || getThemeForIso(rec.dateIso)) + ')\n' + rec.results.map(r => r.emoji).join('') + ' ' + rec.total + ' / 3 000 b.\nodhadni.cz';
+        showScreen('results');
+      }
+
+      const calcModal = document.getElementById('calcModal'), calcExprEl = document.getElementById('calcExpr'), calcDisplayEl = document.getElementById('calcDisplay');
+      let calcExpr = '', calcVal = '0';
+      function openCalcModal() { calcModal.classList.remove('hidden'); }
+      function closeCalcModal() { calcModal.classList.add('hidden'); }
+      function safeEval(e) { try { const s = e.replace(/[^\d+\-*/().\s]/g, ''); if (!s.trim()) return 0; const r = new Function('return (' + s + ')')(); return isFinite(r) ? Math.round(r * 10000) / 10000 : NaN; } catch { return NaN; } }
+      function handleCalcKey(k) {
+        if (k === 'C') { calcExpr = ''; calcVal = '0'; }
+        else if (k === 'B') { calcExpr = calcExpr.slice(0, -1); calcVal = String(safeEval(calcExpr) || 0); }
+        else if (k === '=') { const v = safeEval(calcExpr); calcVal = isNaN(v) ? 'Chyba' : String(v); calcExpr = isNaN(v) ? '' : String(v); }
+        else { calcExpr += k; const v = safeEval(calcExpr); if (!isNaN(v)) calcVal = String(v); }
+        calcExprEl.textContent = calcExpr; calcDisplayEl.textContent = calcVal;
+      }
+      const hintModal = document.getElementById('hintModal');
+      function openHintModal() { if (!state.locked && !state.hintUsed) hintModal.classList.remove('hidden'); }
+      function closeHintModal() { hintModal.classList.add('hidden'); }
+
+      document.getElementById('playTodayBtn').addEventListener('click', () => startDay(getTodaySetIndex(), getPragueIso()));
+      document.getElementById('headerArchiveBtn').addEventListener('click', renderArchive);
+      document.getElementById('openArchiveBtn').addEventListener('click', renderArchive);
+      document.getElementById('archiveBackBtn').addEventListener('click', () => { refreshLanding(); showScreen('landing'); });
+      document.getElementById('gameHomeBtn').addEventListener('click', () => { refreshLanding(); showScreen('landing'); });
+      document.getElementById('resToHomeBtn').addEventListener('click', () => { refreshLanding(); showScreen('landing'); });
+      document.getElementById('resToArchiveBtn').addEventListener('click', renderArchive);
+      document.getElementById('guessForm').addEventListener('submit', e => {
+        e.preventDefault(); if (state.locked) return;
+        const val = parseNum(document.getElementById('guessInput').value);
+        if (isNaN(val) || val <= 0) { document.getElementById('guessError').classList.remove('hidden'); return; }
+        lockAnswer(val, false);
+      });
+      document.getElementById('hintBtn').addEventListener('click', openHintModal);
+      document.getElementById('cancelHintBtn').addEventListener('click', closeHintModal);
+      document.getElementById('confirmHintBtn').addEventListener('click', () => {
+        state.hintUsed = true; closeHintModal(); document.getElementById('hintBox').classList.remove('hidden');
+        document.getElementById('hintBtn').disabled = true; document.getElementById('hintBtnText').textContent = 'Nápověda použita (-50 b.)';
+      });
+      document.getElementById('nextQuestionBtn').addEventListener('click', advanceGame);
+      document.getElementById('toggleCalcBtn').addEventListener('click', openCalcModal);
+      document.getElementById('closeCalcBtn').addEventListener('click', closeCalcModal);
+      document.querySelectorAll('[data-calc]').forEach(btn => btn.addEventListener('click', () => handleCalcKey(btn.getAttribute('data-calc'))));
+      document.getElementById('insertCalcBtn').addEventListener('click', () => {
+        const n = parseFloat(calcVal); if (!isNaN(n) && n > 0) { document.getElementById('guessInput').value = formatNum(n); closeCalcModal(); }
+      });
+      document.getElementById('shareResultBtn').addEventListener('click', e => {
+        navigator.clipboard?.writeText(e.currentTarget.dataset.share || '');
+        const t = document.getElementById('toast'); t.classList.remove('opacity-0'); setTimeout(() => t.classList.add('opacity-0'), 1800);
+      });
+
+      refreshLanding(); showScreen('landing');
+    })();
+  </script>
+</body>
+</html>
