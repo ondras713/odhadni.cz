@@ -1894,7 +1894,7 @@
       // === SUPABASE LIVE BACKEND (bez přihlašování, reálná data + Realtime) ===
       const SUPABASE_CONFIG = {
         url: 'https://unhjshjiygdlstooltyq.supabase.co',
-        anonKey: 'TVUJ-ANON-PUBLIC-KEY',             // <-- doplň anon public key ze Supabase (Settings -> API Keys)
+        anonKey: 'sb_publishable_m2ob2L4FYswvu33_PVSzcQ_lgkq4FYA',
         table: 'scores'
       };
 
@@ -1905,7 +1905,7 @@
           SUPABASE_CONFIG.url &&
           SUPABASE_CONFIG.anonKey &&
           !SUPABASE_CONFIG.url.includes('TVUJ-PROJEKT') &&
-          !SUPABASE_CONFIG.anonKey.includes('TVUJ-ANON-PUBLIC-KEY')
+          true
         );
       }
 
