@@ -221,7 +221,6 @@
         <div class="rounded-xl border-2 border-[#111827] bg-[#F9FAFB] p-4 sm:p-5 space-y-3">
           <div class="flex justify-between text-xs font-bold">
             <span>Porovnání skóre s ostatními hráči (0–3 000 b.)</span>
-            <span id="resPlayerCount" class="text-gray-500">1 240 hráčů</span>
           </div>
           <svg id="resultsChart" viewBox="0 0 600 185" class="w-full h-auto block"></svg>
         </div>
@@ -1895,7 +1894,7 @@
       // === SUPABASE LIVE BACKEND (bez přihlašování, reálná data + Realtime) ===
       const SUPABASE_CONFIG = {
         url: 'https://unhjshjiygdlstooltyq.supabase.co',
-        anonKey: 'sb_publishable_m2ob2L4FYswvu33_PVSzcQ_lgkq4FYA',             // <-- doplň anon public key ze Supabase (Settings -> API Keys)
+        anonKey: 'TVUJ-ANON-PUBLIC-KEY',             // <-- doplň anon public key ze Supabase (Settings -> API Keys)
         table: 'scores'
       };
 
@@ -2083,7 +2082,7 @@
           list.innerHTML = '<div class="text-xs text-gray-500">Po doplnění URL a anon klíče se zde zobrazí reálné Top 3 dne.</div>';
           return;
         }
-        status.textContent = 'Živá data • ' + comp.count + (comp.count === 1 ? ' hráč' : (comp.count >= 2 && comp.count <= 4 ? ' hráči' : ' hráčů')) + ' dnes';
+        status.textContent = 'Živá data';
         if (!comp.top3.length) {
           list.innerHTML = '<div class="text-xs text-gray-500">Zatím žádné výsledky.</div>';
           return;
@@ -2110,14 +2109,13 @@
         }
         merged.sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0));
         const comp = computeRealComparison(rec, merged, me.id);
-        document.getElementById('resPlayerCount').textContent = comp.count + (comp.count === 1 ? ' hráč' : (comp.count >= 2 && comp.count <= 4 ? ' hráči' : ' hráčů'));
         const pill = document.getElementById('resPercentilePill');
         if (comp.count <= 1) {
-          pill.textContent = 'Zatím jediný hráč dnes';
-        } else if (comp.count <= 4 && comp.rank) {
-          pill.textContent = comp.rank + '. z ' + comp.count + ' hráčů';
+          pill.textContent = 'První výsledek dnes';
         } else if (comp.percentile !== null) {
-          pill.textContent = 'Lepší než ' + comp.percentile + ' % (' + comp.rank + './' + comp.count + ')';
+          pill.textContent = 'Lepší než ' + comp.percentile + ' %';
+        } else if (comp.rank) {
+          pill.textContent = comp.rank + '. místo';
         }
         paintChartFromBins(comp.bins, comp.maxBin, rec.total);
         renderTop3UI(comp, me.id, true);
