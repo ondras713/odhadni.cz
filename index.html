@@ -81,7 +81,6 @@
         </div>
       </div>
 
-      <!-- Poslední témata v archivu -->
       <div class="neo-card p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="font-display font-bold text-base text-[#111827]">Nedávná témata v archivu</h2>
@@ -164,7 +163,7 @@
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
               <button id="toggleCalcBtn" type="button" class="neo-btn neo-btn-blue px-5 py-2.5 text-sm sm:text-base">🧮 Kalkulačka</button>
-              <button type="submit" class="neo-btn neo-btn-primary px-6 py-2.5 text-sm sm:text-base">Odeslat odhad ↵</button>
+              <button id="submitGuessBtn" type="submit" class="neo-btn neo-btn-primary px-6 py-2.5 text-sm sm:text-base">Odeslat odhad ↵</button>
             </div>
           </form>
           <div id="hintBox" class="hidden rounded-xl bg-amber-50 border-2 border-[#111827] p-4 text-xs sm:text-sm text-gray-800">
@@ -175,26 +174,20 @@
         <div id="revealPane" class="hidden space-y-6">
           <div class="space-y-1 pr-32">
             <span id="revealStatusTag" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border-2 border-[#111827] bg-emerald-100 text-[#059669]">Vyhodnocení</span>
-            <h2 id="revealHeadline" class="font-display font-bold text-2xl sm:text-3xl pt-1">Výborný odhad!</h2>
+            <h2 id="revealHeadline" class="font-display font-bold text-2xl sm:text-3xl pt-1">Odhad uložen!</h2>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="rounded-xl border-2 border-[#111827] bg-gray-50 p-4">
               <div class="text-xs font-bold uppercase text-gray-500">Tvůj odhad</div>
               <div id="revGuess" class="font-display font-bold text-xl sm:text-2xl mt-1">—</div>
             </div>
-            <div class="rounded-xl border-2 border-[#111827] bg-emerald-50 p-4">
-              <div class="text-xs font-bold uppercase text-[#059669]">Správná odpověď</div>
-              <div id="revActual" class="font-display font-bold text-xl sm:text-2xl text-[#047857] mt-1">—</div>
-            </div>
-            <div class="rounded-xl border-2 border-[#111827] bg-blue-50 p-4">
-              <div class="text-xs font-bold uppercase text-[#2563EB]">Body (max 1 000)</div>
-              <div class="font-display font-bold text-xl sm:text-2xl text-[#1D4ED8] mt-1"><span id="revPoints">0</span> / 1 000</div>
-              <div id="revDiff" class="text-[11px] font-semibold text-gray-600 mt-0.5"></div>
+            <div class="rounded-xl border-2 border-[#111827] bg-amber-50 p-4">
+              <div class="text-xs font-bold uppercase text-[#D97706]">Nápověda</div>
+              <div id="revHintStatus" class="font-display font-bold text-xl sm:text-2xl mt-1">—</div>
             </div>
           </div>
           <div class="rounded-xl border-2 border-[#111827] bg-white p-4 text-sm text-gray-700">
-            <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Vysvětlení</div>
-            <p id="revExplanation"></p>
+            Správné odpovědi, body i vysvětlení se odhalí po dokončení všech 3 otázek.
           </div>
           <div class="flex justify-end">
             <button id="nextQuestionBtn" type="button" class="neo-btn neo-btn-blue px-6 py-2.5 text-sm sm:text-base"><span id="nextQuestionBtnText">Další otázka</span> →</button>
@@ -325,1318 +318,19 @@
     (function () {
       'use strict';
 
-      const THEME_POOL = [
-  {
-    "theme": "Kávová kultura",
-    "questions": [
-      {
-        "category": "Kávová kultura",
-        "text": "Kolik litrů kávy vypije průměrný Čech za jeden rok?",
-        "unit": "litrů",
-        "answer": 160,
-        "hint": "Zkus si odhadnout, kolik šálků denně vypije běžný kafař a kolik má jeden šálek.",
-        "explanation": "Průměrná spotřeba se v Česku pohybuje kolem 3–4 kg zrnkové kávy na osobu za rok, což odpovídá zhruba 160 litrům připraveného nápoje."
-      },
-      {
-        "category": "Kávová kultura",
-        "text": "Kolik zrnkové kávy (v gramech) se přibližně spotřebuje na jedno klasické espresso?",
-        "unit": "gramů",
-        "answer": 7,
-        "hint": "Je to zhruba jedna vrchovatá čajová lžička až menší lžíce.",
-        "explanation": "Italský standard pro jedno espresso počítá se 7 gramy jemně mleté kávy."
-      },
-      {
-        "category": "Kávová kultura",
-        "text": "Kolik minut bys musel stát ve frontě, kdyby si před tebou 15 lidí objednávalo složité latte?",
-        "unit": "minut",
-        "answer": 22,
-        "hint": "Barista většinou udělá jedno mléčné espresso za něco málo přes minutu.",
-        "explanation": "Při zhruba 1,5 minutě na nápoj se 15 objednávek protáhne na přibližně 22 minut."
-      }
-    ]
-  },
-  {
-    "theme": "Lidské tělo",
-    "questions": [
-      {
-        "category": "Lidské tělo",
-        "text": "Kolikrát průměrně udeří lidské srdce za jeden jediný den?",
-        "unit": "úderů",
-        "answer": 100000,
-        "hint": "Znáš klidový tep za minutu – zkus si to převést na celý den.",
-        "explanation": "Při průměru kolem 70 úderů za minutu to dává zhruba 100 800 úderů za 24 hodin."
-      },
-      {
-        "category": "Lidské tělo",
-        "text": "Kolik kilometrů krevních cév bys v těle dospělého člověka poskládal za sebou?",
-        "unit": "km",
-        "answer": 96000,
-        "hint": "Nejde jen o tepny a žíly, největší podíl mají mikroskopické vlásečnice.",
-        "explanation": "Odhaduje se, že všechny cévy včetně kapilár měří zhruba 96 000 km – víc než dvakrát kolem Země."
-      },
-      {
-        "category": "Lidské tělo",
-        "text": "Kolik kilogramů kůže si dospělý člověk přibližně nese na těle?",
-        "unit": "kg",
-        "answer": 4,
-        "hint": "Kůže je největší orgán lidského těla a pokrývá plochu téměř 2 m².",
-        "explanation": "U průměrného dospělého tvoří kůže zhruba 3,5 až 4,5 kg celkové hmotnosti."
-      }
-    ]
-  },
-  {
-    "theme": "Vesmírné dálky",
-    "questions": [
-      {
-        "category": "Vesmírné dálky",
-        "text": "Kolik minut trvá světlu, než doletí ze Slunce na Zemi?",
-        "unit": "minut",
-        "answer": 8.3,
-        "hint": "Je to méně než čtvrt hodiny, ale rozhodně víc než pár sekund.",
-        "explanation": "Světlo urazí 150 milionů km za přibližně 8 minut a 20 sekund."
-      },
-      {
-        "category": "Vesmírné dálky",
-        "text": "Kolik Zemí by se objemově vešlo do planety Jupiter?",
-        "unit": "Zemí",
-        "answer": 1300,
-        "hint": "Jupiter je obr – jeho průměr je asi jedenáctkrát větší než průměr Země.",
-        "explanation": "Objem roste s třetí mocninou průměru, takže do Jupiteru by se vešlo zhruba 1 300 Zemí."
-      },
-      {
-        "category": "Vesmírné dálky",
-        "text": "Kolik kilometrů za hodinu letí Země na své oběžné dráze kolem Slunce?",
-        "unit": "km/h",
-        "answer": 107000,
-        "hint": "Za jediný rok urazíme obrovský kruh o poloměru 150 milionů km.",
-        "explanation": "Naše planeta sviští vesmírem průměrnou rychlostí zhruba 30 km/s, tedy kolem 107 000 km/h."
-      }
-    ]
-  },
-  {
-    "theme": "Česká železnice",
-    "questions": [
-      {
-        "category": "Česká železnice",
-        "text": "Kolik kilometrů železničních tratí celkem vede v České republice?",
-        "unit": "km",
-        "answer": 9500,
-        "hint": "Česko má jednu z nejhustších železničních sítí v Evropě.",
-        "explanation": "Správa železnic spravuje zhruba 9 400 až 9 500 km tratí."
-      },
-      {
-        "category": "Česká železnice",
-        "text": "Kolik tun přibližně váží jedna souprava Pendolino (7 vozů)?",
-        "unit": "tun",
-        "answer": 385,
-        "hint": "Celá souprava uveze přes 330 cestujících a je z lehkých slitin.",
-        "explanation": "Sedmivozová jednotka řady 680 váží kolem 385 tun."
-      },
-      {
-        "category": "Česká železnice",
-        "text": "Kolik lidí projde každý pracovní den pražským Hlavním nádražím?",
-        "unit": "lidí",
-        "answer": 70000,
-        "hint": "Je to nejvytíženější vlakové nádraží v celé republice.",
-        "explanation": "Denně tudy projde přibližně 70 000 až 75 000 cestujících."
-      }
-    ]
-  },
-  {
-    "theme": "Svět filmu",
-    "questions": [
-      {
-        "category": "Svět filmu",
-        "text": "Kolik okének (snímků) obsahuje jeden standardní celovečerní film dlouhý 2 hodiny?",
-        "unit": "snímků",
-        "answer": 172800,
-        "hint": "Klasický film promítá 24 obrázků každou sekundu.",
-        "explanation": "2 hodiny = 7 200 sekund × 24 snímků = 172 800 jednotlivých políček."
-      },
-      {
-        "category": "Svět filmu",
-        "text": "Kolik milionů dolarů stál v přepočtu jeden z nejdražších filmů všech dob (Avatar: The Way of Water)?",
-        "unit": "mil. USD",
-        "answer": 350,
-        "hint": "Rozpočty největších hollywoodských blockbusterů se už dlouho pohybují ve stovkách milionů.",
-        "explanation": "Výroba filmu vyšla přibližně na 350 až 460 milionů dolarů bez marketingu."
-      },
-      {
-        "category": "Svět filmu",
-        "text": "Kolik sošek Oscara získaly v historii dohromady tři nejúspěšnější filmy (Ben-Hur, Titanic, Návrat krále)?",
-        "unit": "sošek",
-        "answer": 33,
-        "hint": "Každý z těchto tří gigantů drží absolutní rekord v počtu získaných Oscarů.",
-        "explanation": "Všechny tři filmy získaly po 11 soškách, dohromady tedy 33."
-      }
-    ]
-  },
-  {
-    "theme": "Pivo a hospody",
-    "questions": [
-      {
-        "category": "Pivo a hospody",
-        "text": "Kolik půllitrů piva se v Česku vypije průměrně na jednoho obyvatele za rok?",
-        "unit": "půllitrů",
-        "answer": 260,
-        "hint": "Česko dlouhodobě vede světové žebříčky ve spotřebě piva na hlavu.",
-        "explanation": "Průměr se pohybuje kolem 128–135 litrů na osobu ročně, což je asi 260 půllitrů."
-      },
-      {
-        "category": "Pivo a hospody",
-        "text": "Kolik kalorií (kcal) má přibližně jedno běžné půllitrové pivo (12° ležák)?",
-        "unit": "kcal",
-        "answer": 220,
-        "hint": "Je to srovnatelné zhruba se dvěma až třemi krajíci chleba nebo menším rohlíkem se šunkou.",
-        "explanation": "Půllitr dvanáctky má obvykle kolem 200 až 230 kcal."
-      },
-      {
-        "category": "Pivo a hospody",
-        "text": "Kolik milionů bublinek CO₂ se zhruba uvolní z jedné sklenice dobře natočeného piva?",
-        "unit": "milionů",
-        "answer": 1,
-        "hint": "Nejde o tisíce, ale o obrovské množství mikroskopických bublinek stoupajících ze dna.",
-        "explanation": "Vědci odhadují, že v jedné sklenici piva vznikne mezi 1 a 2 miliony bublinek."
-      }
-    ]
-  },
-  {
-    "theme": "Kuchyňská věda",
-    "questions": [
-      {
-        "category": "Kuchyňská věda",
-        "text": "Kolik stupňů Celsia má běžný plamen plynového sporáku v jeho nejteplejší části?",
-        "unit": "°C",
-        "answer": 1900,
-        "hint": "Je to mnohem víc než teplota v rozpálené troubě – modrý plamen je překvapivě horký.",
-        "explanation": "Zemní plyn s dostatkem kyslíku hoří teplotou kolem 1 900 °C."
-      },
-      {
-        "category": "Kuchyňská věda",
-        "text": "Kolik gramů soli je přibližně v jedné litrové láhvi mořské vody (průměrná slanost oceánů)?",
-        "unit": "gramů",
-        "answer": 35,
-        "hint": "Zkus si představit pár polévkových lžic soli rozpuštěných v litru vody.",
-        "explanation": "Průměrná salinita oceánů je 3,5 %, tedy zhruba 35 gramů soli na litr."
-      },
-      {
-        "category": "Kuchyňská věda",
-        "text": "Kolik minut potřebuje slepičí vejce, než se uvaří na tvrdo od vložení do vroucí vody?",
-        "unit": "minut",
-        "answer": 9,
-        "hint": "Na hniličku stačí kolem šesti, na tvrdo to chce o pár minut víc.",
-        "explanation": "Ideální čas pro vejce na tvrdo je 9 až 10 minut."
-      }
-    ]
-  },
-  {
-    "theme": "Zvířecí rekordy",
-    "questions": [
-      {
-        "category": "Zvířecí rekordy",
-        "text": "Kolik hodin denně průměrně prospí koala?",
-        "unit": "hodin",
-        "answer": 20,
-        "hint": "Její strava z eukalyptu má velmi málo energie, takže většinu dne šetří síly.",
-        "explanation": "Koaly spí 18 až 22 hodin denně."
-      },
-      {
-        "category": "Zvířecí rekordy",
-        "text": "Kolik kilometrů za hodinu dokáže vyvinout gepard při krátkém sprintu?",
-        "unit": "km/h",
-        "answer": 110,
-        "hint": "Je to nejrychlejší suchozemské zvíře, na pár sekund předhoní auto na okresce.",
-        "explanation": "Maximální rychlost geparda se pohybuje kolem 105–120 km/h."
-      },
-      {
-        "category": "Zvířecí rekordy",
-        "text": "Kolik zubů má přibližně dospělý žralok bílý v celé tlamě (včetně záložních řad)?",
-        "unit": "zubů",
-        "answer": 300,
-        "hint": "Zuby má v několika řadách za sebou jako na běžícím pásu.",
-        "explanation": "V jedné chvíli má v tlamě kolem 300 zubů."
-      }
-    ]
-  },
-  {
-    "theme": "Internet a data",
-    "questions": [
-      {
-        "category": "Internet a data",
-        "text": "Kolik hodin videa se přibližně nahraje na YouTube za jednu jedinou minutu?",
-        "unit": "hodin",
-        "answer": 500,
-        "hint": "Představ si, že bys musel nakoukat všechno, co tam přibude, než si uděláš čaj.",
-        "explanation": "Na YouTube přibude zhruba 500 hodin nového videa každou minutu."
-      },
-      {
-        "category": "Internet a data",
-        "text": "Kolik miliard e-mailů se celosvětově odešle za jeden den (včetně spamu)?",
-        "unit": "miliard",
-        "answer": 350,
-        "hint": "Většinu tvoří automatické zprávy, newslettery a nevyžádaná pošta.",
-        "explanation": "Denně se po světě odešle kolem 340–360 miliard e-mailů."
-      },
-      {
-        "category": "Internet a data",
-        "text": "Kolik znaků má nejdelší slovo v češtině (nejneobhospodařovávatelnějšími)?",
-        "unit": "znaků",
-        "answer": 30,
-        "hint": "Zkus si to rychle spočítat po slabikách nebo v duchu odhadnout.",
-        "explanation": "Slovo 'nejneobhospodařovávatelnějšími' má přesně 30 písmen."
-      }
-    ]
-  },
-  {
-    "theme": "Sportovní čísla",
-    "questions": [
-      {
-        "category": "Sportovní čísla",
-        "text": "Kolik metrů měří maratonský běh?",
-        "unit": "metrů",
-        "answer": 42195,
-        "hint": "Legendární vzdálenost přes 42 kilometrů s drobným přídavkem kvůli královské rodině v Londýně.",
-        "explanation": "Oficiální délka maratonu je přesně 42 195 metrů."
-      },
-      {
-        "category": "Sportovní čísla",
-        "text": "Kolik kilometrů za hodinu letí nejrychlejší změřené tenisové podání v historii?",
-        "unit": "km/h",
-        "answer": 263,
-        "hint": "Je to rychlejší než běžný rychlovlak Pendolino v Česku.",
-        "explanation": "Rekordní podání Sama Grotha mělo rychlost 263,4 km/h."
-      },
-      {
-        "category": "Sportovní čísla",
-        "text": "Kolik hráčů je dohromady na ledě při běžném hokejovém zápase (obě mužstva včetně brankářů)?",
-        "unit": "hráčů",
-        "answer": 12,
-        "hint": "Pět v poli plus brankář na každé straně.",
-        "explanation": "Dohromady 12 hráčů (6 na každé straně)."
-      }
-    ]
-  },
-  {
-    "theme": "Středověk a hrady",
-    "questions": [
-      {
-        "category": "Středověk a hrady",
-        "text": "Kolik let přibližně trvala stavba katedrály sv. Víta na Pražském hradě?",
-        "unit": "let",
-        "answer": 585,
-        "hint": "Začalo se za Karla IV. a slavnostně se dostavělo až v první polovině 20. století.",
-        "explanation": "Stavba trvala s dlouhými přestávkami od roku 1344 do roku 1929 – tedy 585 let."
-      },
-      {
-        "category": "Středověk a hrady",
-        "text": "Kolik kilogramů zhruba vážila kompletní plátová zbroj rytíře?",
-        "unit": "kg",
-        "answer": 25,
-        "hint": "Nebyla tak těžká, jak se traduje v pohádkách – rytíř se v ní musel umět hýbat i vstát.",
-        "explanation": "Kompletní bitevní zbroj vážila obvykle 20 až 28 kg, rovnoměrně rozložených po těle."
-      },
-      {
-        "category": "Středověk a hrady",
-        "text": "Kolik metrů měří Velká věž hradu Karlštejn?",
-        "unit": "metrů",
-        "answer": 60,
-        "hint": "Patří mezi nejmasivnější hradní věže u nás, na výšku jako zhruba dvacetipatrový dům.",
-        "explanation": "Velká věž na Karlštejně dosahuje výšky přibližně 60 metrů."
-      }
-    ]
-  },
-  {
-    "theme": "Hudba a koncerty",
-    "questions": [
-      {
-        "category": "Hudba a koncerty",
-        "text": "Kolik kláves má standardní koncertní klavír?",
-        "unit": "kláves",
-        "answer": 88,
-        "hint": "Dohromady bílé i černé klávesy přes něco málo přes sedm oktáv.",
-        "explanation": "Standardní klavír má 52 bílých a 36 černých kláves, celkem 88."
-      },
-      {
-        "category": "Hudba a koncerty",
-        "text": "Kolik decibelů (dB) má zhruba hlasitý rockový koncert přímo před reproduktory?",
-        "unit": "dB",
-        "answer": 115,
-        "hint": "Při delším pobytu bez špuntů už to není úplně příjemné pro uši.",
-        "explanation": "Běžně se hladina hluku na koncertech pohybuje kolem 110–120 dB."
-      },
-      {
-        "category": "Hudba a koncerty",
-        "text": "Kolik minut trvá slavná devátá symfonie od Ludwiga van Beethovena?",
-        "unit": "minut",
-        "answer": 65,
-        "hint": "Není to krátká písnička – je to velkolepé dílo přes hodinu dlouhé.",
-        "explanation": "Většina provedení trvá mezi 65 a 70 minutami."
-      }
-    ]
-  },
-  {
-    "theme": "Příroda kolem nás",
-    "questions": [
-      {
-        "category": "Příroda kolem nás",
-        "text": "Kolik metrů měří nejvyšší známý strom na světě (sekvoj Hyperion)?",
-        "unit": "metrů",
-        "answer": 116,
-        "hint": "Je výrazně vyšší než pražská Petřínská rozhledna i většina paneláků.",
-        "explanation": "Hyperion měří přibližně 115,9 metru."
-      },
-      {
-        "category": "Příroda kolem nás",
-        "text": "Kolik tisíc listů může mít v létě jeden velký dospělý dub?",
-        "unit": "tisíc",
-        "answer": 250,
-        "hint": "Jde o statisíce listů na jednom mohutném stromě.",
-        "explanation": "Odhaduje se, že velký dub nese kolem 200 až 300 tisíc listů."
-      },
-      {
-        "category": "Příroda kolem nás",
-        "text": "Kolik kilometrů urazí během jediného dne letící čáp bílý při migraci na jih?",
-        "unit": "km",
-        "answer": 200,
-        "hint": "Využívá teplé vzdušné proudy a dokáže přeletět půlku republiky za den.",
-        "explanation": "Při dobrém počasí uletí čáp zhruba 150–300 km denně."
-      }
-    ]
-  },
-  {
-    "theme": "Peníze a ekonomika",
-    "questions": [
-      {
-        "category": "Peníze a ekonomika",
-        "text": "Kolik gramů váží jedna česká padesátikorunová mince?",
-        "unit": "gramů",
-        "answer": 9.7,
-        "hint": "Je o něco těžší než dvacetikoruna, v kapse ji hned poznáš.",
-        "explanation": "Dvoubarevná padesátikoruna váží přesně 9,7 gramu."
-      },
-      {
-        "category": "Peníze a ekonomika",
-        "text": "Kolik metrů by na délku měřilo tisíc poskládaných stokorunových bankovek vedle sebe?",
-        "unit": "metrů",
-        "answer": 140,
-        "hint": "Jedna česká stokoruna je zhruba tak dlouhá jako menší smartphone.",
-        "explanation": "Bankovka 100 Kč má délku 140 mm, tisíc kusů tedy měří přesně 140 metrů."
-      },
-      {
-        "category": "Peníze a ekonomika",
-        "text": "Kolik korun bys měl, kdybys každý den v roce odložil do kasičky 50 Kč?",
-        "unit": "Kč",
-        "answer": 18250,
-        "hint": "Stačí si vynásobit padesátku počtem dní v roce.",
-        "explanation": "365 × 50 Kč = 18 250 Kč."
-      }
-    ]
-  },
-  {
-    "theme": "Geografie světa",
-    "questions": [
-      {
-        "category": "Geografie světa",
-        "text": "Kolik metrů je nejhlubší známé místo v oceánu (Mariánský příkop – Challenger Deep)?",
-        "unit": "metrů",
-        "answer": 10984,
-        "hint": "Kdybys do něj potopil Mount Everest, nad jeho vrcholem by byly ještě dva kilometry vody.",
-        "explanation": "Hloubka Challenger Deep se udává kolem 10 984 metrů."
-      },
-      {
-        "category": "Geografie světa",
-        "text": "Kolik států má dnes dohromady Evropská unie?",
-        "unit": "států",
-        "answer": 27,
-        "hint": "Po odchodu Velké Británie jich o jeden ubylo.",
-        "explanation": "Od roku 2020 má Evropská unie 27 členských států."
-      },
-      {
-        "category": "Geografie světa",
-        "text": "Kolik časových pásem má dohromady celé Rusko?",
-        "unit": "pásem",
-        "answer": 11,
-        "hint": "Rozkládá se od Kaliningradu až po Čukotku u Aljašky.",
-        "explanation": "Rusko pokrývá úctyhodných 11 časových pásem."
-      }
-    ]
-  },
-  {
-    "theme": "Každodenní čas",
-    "questions": [
-      {
-        "category": "Každodenní čas",
-        "text": "Kolik tisíc hodin celkem prospí průměrný člověk, pokud se dožije 80 let a spí 8 hodin denně?",
-        "unit": "tisíc hodin",
-        "answer": 233,
-        "hint": "Spánek nám zabere zhruba celou jednu třetinu života.",
-        "explanation": "80 let × 365 dní × 8 hodin = přibližně 233 600 hodin (skoro 27 let!)."
-      },
-      {
-        "category": "Každodenní čas",
-        "text": "Kolik minut ročně ztratí řidič, který každé ráno hledá klíče od auta 2 minuty?",
-        "unit": "minut",
-        "answer": 730,
-        "hint": "Zdá se to jako chvilka, ale za celý rok se to pěkně nasčítá.",
-        "explanation": "365 × 2 minuty = 730 minut, tedy přes 12 hodin ročně."
-      },
-      {
-        "category": "Každodenní čas",
-        "text": "Kolik sekund má přesně jeden běžný týden?",
-        "unit": "sekund",
-        "answer": 604800,
-        "hint": "Zkus si jít od minuty k hodině, dni a nakonec k celému týdnu.",
-        "explanation": "7 × 24 × 60 × 60 = 604 800 sekund."
-      }
-    ]
-  },
-  {
-    "theme": "Záhady kuchyně a jídla",
-    "questions": [
-      {
-        "category": "Záhady kuchyně a jídla",
-        "text": "Kolik tisíc zrn rýže je zhruba v jednom kilogramovém balení?",
-        "unit": "tisíc",
-        "answer": 50,
-        "hint": "Jedno zrnko je opravdu lehké, do gramu se jich vejde několik desítek.",
-        "explanation": "Kilogram bílé rýže obsahuje přibližně 45 až 55 tisíc zrnek."
-      },
-      {
-        "category": "Záhady kuchyně a jídla",
-        "text": "Kolik procent vody tvoří čerstvá salátová okurka?",
-        "unit": "%",
-        "answer": 96,
-        "hint": "Je to jedna z nejvodnatějších zelenin vůbec.",
-        "explanation": "Salátová okurka obsahuje zhruba 95–96 % vody."
-      },
-      {
-        "category": "Záhady kuchyně a jídla",
-        "text": "Kolik metrů špaget by vzniklo z jednoho standardního 500g balíčku položených za sebou?",
-        "unit": "metrů",
-        "answer": 125,
-        "hint": "V jednom balíčku je asi pět set špaget o délce čtvrt metru.",
-        "explanation": "Zhruba 500 kusů × 25 cm = kolem 125 metrů."
-      }
-    ]
-  },
-  {
-    "theme": "Svět dopravy",
-    "questions": [
-      {
-        "category": "Svět dopravy",
-        "text": "Kolik tisíc litrů paliva pojme palivová nádrž velkého letadla Boeing 747?",
-        "unit": "tisíc litrů",
-        "answer": 216,
-        "hint": "Jde o statisíce litrů – tolik by ti v autě vystačilo na několik desítek let.",
-        "explanation": "Nádrže Boeingu 747 pojmou zhruba 216 000 litrů leteckého petroleje."
-      },
-      {
-        "category": "Svět dopravy",
-        "text": "Kolik kilometrů měří nejdelší dálnice v Česku (D1)?",
-        "unit": "km",
-        "answer": 376,
-        "hint": "Spojuje Prahu, Brno, Ostravu až po polské hranice.",
-        "explanation": "Celková délka dálnice D1 je přibližně 376 km."
-      },
-      {
-        "category": "Svět dopravy",
-        "text": "Kolik pneumatik má dohromady jeden plně naložený velký kamion s třínápravovým návěsem (včetně tahače)?",
-        "unit": "pneumatik",
-        "answer": 18,
-        "hint": "Na každé straně nápravy bývají zdvojená kola nebo široké balóny; počítej s tahačem i návěsem.",
-        "explanation": "Klasický tahač s návěsem mívá 10 až 18 kol v závislosti na zdvojených nápravách (u 5–6 nápravového s dvojmontáží 18)."
-      }
-    ]
-  },
-  {
-    "theme": "Knihy a písmena",
-    "questions": [
-      {
-        "category": "Knihy a písmena",
-        "text": "Kolik tisíc slov má zhruba jeden běžný román o 300 stranách?",
-        "unit": "tisíc slov",
-        "answer": 85,
-        "hint": "Na jedné hustěji popsané stránce knihy bývá 250 až 300 slov.",
-        "explanation": "Běžný 300stránkový román má kolem 80–90 tisíc slov."
-      },
-      {
-        "category": "Knihy a písmena",
-        "text": "Kolik milionů výtisků se celosvětově prodalo z celé série Harry Potter?",
-        "unit": "milionů",
-        "answer": 600,
-        "hint": "Je to vůbec nejprodávanější knižní série moderní historie.",
-        "explanation": "Prodeje přesáhly 600 milionů výtisků po celém světě."
-      },
-      {
-        "category": "Knihy a písmena",
-        "text": "Kolik písmen má česká abeceda (včetně CH)?",
-        "unit": "písmen",
-        "answer": 42,
-        "hint": "Česká abeceda je díky háčkům a čárkám jedna z nejbohatších v Evropě.",
-        "explanation": "Úplná česká abeceda obsahuje 42 písmen (včetně písmen s diakritikou a spřežky CH)."
-      }
-    ]
-  },
-  {
-    "theme": "Architektura a mrakodrapy",
-    "questions": [
-      {
-        "category": "Architektura a mrakodrapy",
-        "text": "Kolik metrů měří nejvyšší budova světa Burdž Chalífa v Dubaji?",
-        "unit": "metrů",
-        "answer": 828,
-        "hint": "Je víc než dvakrát vyšší než Eiffelova věž v Paříži.",
-        "explanation": "Burdž Chalífa dosahuje výšky 828 metrů."
-      },
-      {
-        "category": "Architektura a mrakodrapy",
-        "text": "Kolik schodů musíš vyjít, když chceš jít pěšky na vrchol Eiffelovy věže (po její 3. patro)?",
-        "unit": "schodů",
-        "answer": 1665,
-        "hint": "Návštěvníci sice můžou pěšky jen do druhého patra, ale celkový počet až nahoru je přes půldruhého tisíce.",
-        "explanation": "Až na samotný vrchol vede 1 665 schodů."
-      },
-      {
-        "category": "Architektura a mrakodrapy",
-        "text": "Kolik metrů měří nejvyšší budova v Česku (AZ Tower v Brně)?",
-        "unit": "metrů",
-        "answer": 111,
-        "hint": "Je to těsně přes sto metrů a stojí na jihu Brna.",
-        "explanation": "AZ Tower měří 111 metrů a má 30 nadzemních podlaží."
-      }
-    ]
-  },
-  {
-    "theme": "Spánek a sny",
-    "questions": [
-      {
-        "category": "Spánek a sny",
-        "text": "Kolik minut trvá jeden kompletní spánkový cyklus u dospělého člověka?",
-        "unit": "minut",
-        "answer": 90,
-        "hint": "Během jedné noci jimi projdeš zhruba pětkrát.",
-        "explanation": "Jeden cyklus (lehký, hluboký a REM spánek) trvá přibližně 90 minut."
-      },
-      {
-        "category": "Spánek a sny",
-        "text": "Kolik dní je světový rekord v bdění bez spánku (Randy Gardner)?",
-        "unit": "dní",
-        "answer": 11,
-        "hint": "Je to víc než jeden pracovní týden i s víkendem dohromady.",
-        "explanation": "Randy Gardner vydržel vzhůru 264 hodin, tedy přesně 11 dní."
-      },
-      {
-        "category": "Spánek a sny",
-        "text": "Kolik snů se ti průměrně zdá během jedné jediné noci (i když si je nepamatuješ)?",
-        "unit": "snů",
-        "answer": 5,
-        "hint": "Obvykle se jeden objeví v každém spánkovém cyklu.",
-        "explanation": "Během noci mívá člověk zhruba 4 až 6 snů."
-      }
-    ]
-  },
-  {
-    "theme": "České hory a řeky",
-    "questions": [
-      {
-        "category": "České hory a řeky",
-        "text": "Kolik kilometrů měří nejdelší řeka v Česku (Vltava)?",
-        "unit": "km",
-        "answer": 430,
-        "hint": "Začíná na Šumavě a u Mělníka se vlévá do Labe.",
-        "explanation": "Vltava měří přibližně 430 km."
-      },
-      {
-        "category": "České hory a řeky",
-        "text": "Kolik metrů měří nejvyšší hora Moravy (Praděd)?",
-        "unit": "metrů",
-        "answer": 1491,
-        "hint": "Je o něco málo nižší než Sněžka.",
-        "explanation": "Praděd má nadmořskou výšku 1 491 metrů."
-      },
-      {
-        "category": "České hory a řeky",
-        "text": "Kolik metrů měří vysílač na Ještědu (včetně budovy hotelu)?",
-        "unit": "metrů",
-        "answer": 94,
-        "hint": "Ikonická stavba tvaru rotačního hyperboloidu nad Libercem.",
-        "explanation": "Celková výška stavby na Ještědu je asi 94 metrů."
-      }
-    ]
-  },
-  {
-    "theme": "Automobily a silnice",
-    "questions": [
-      {
-        "category": "Automobily a silnice",
-        "text": "Kolik litrů oleje je přibližně v motoru běžného osobního auta?",
-        "unit": "litrů",
-        "answer": 4.5,
-        "hint": "Zhruba jako jedno velké rodinné balení mléka a ještě něco k tomu.",
-        "explanation": "Běžný osobák má náplň motorového oleje kolem 4 až 5 litrů."
-      },
-      {
-        "category": "Automobily a silnice",
-        "text": "Kolik kilometrů průměrně vydrží jedna sada letních pneumatik při běžné jízdě?",
-        "unit": "tisíc km",
-        "answer": 40,
-        "hint": "Záleží na stylu jízdy, ale málokdy vydrží sto tisíc.",
-        "explanation": "Běžná životnost pneumatik se pohybuje kolem 35–45 tisíc km."
-      },
-      {
-        "category": "Automobily a silnice",
-        "text": "Kolik metrů brzdné dráhy potřebuje auto z rychlosti 100 km/h na suchém asfaltu (bez reakční doby)?",
-        "unit": "metrů",
-        "answer": 40,
-        "hint": "Když přičteš i reakční dobu řidiče, jsi na dvojnásobku.",
-        "explanation": "Samotná brzdná dráha moderního auta ze 100 km/h je kolem 36–42 metrů."
-      }
-    ]
-  },
-  {
-    "theme": "Čokoláda a sladkosti",
-    "questions": [
-      {
-        "category": "Čokoláda a sladkosti",
-        "text": "Kolik gramů cukru je zhruba v jedné klasické 100g tabulce mléčné čokolády?",
-        "unit": "gramů",
-        "answer": 55,
-        "hint": "Je to víc než polovina celé tabulky.",
-        "explanation": "Mléčná čokoláda obsahuje běžně 50–58 g cukru na 100 g."
-      },
-      {
-        "category": "Čokoláda a sladkosti",
-        "text": "Kolik kakaových bobů je potřeba na výrobu jednoho kilogramu čokolády?",
-        "unit": "bobů",
-        "answer": 800,
-        "hint": "Z jednoho plodu kakaovníku jich získáš zhruba třicet až čtyřicet.",
-        "explanation": "Na 1 kg čokolády se spotřebuje přibližně 700–900 kakaových bobů."
-      },
-      {
-        "category": "Čokoláda a sladkosti",
-        "text": "Kolik kilogramů čokolády sní průměrný Švýcar za jeden rok?",
-        "unit": "kg",
-        "answer": 11,
-        "hint": "Švýcaři patří dlouhodobě na absolutní světovou špičku.",
-        "explanation": "Spotřeba ve Švýcarsku se pohybuje kolem 10–11,5 kg na osobu ročně."
-      }
-    ]
-  },
-  {
-    "theme": "Počasí a blesky",
-    "questions": [
-      {
-        "category": "Počasí a blesky",
-        "text": "Kolik stupňů Celsia může dosáhnout teplota blesku v jeho kanálu?",
-        "unit": "°C",
-        "answer": 30000,
-        "hint": "Je to zhruba pětkrát více než na povrchu Slunce.",
-        "explanation": "Teplota bleskového výboje dosahuje až 25 000–30 000 °C."
-      },
-      {
-        "category": "Počasí a blesky",
-        "text": "Kolik metrů za sekundu urazí zvuk hromu ve vzduchu?",
-        "unit": "m/s",
-        "answer": 343,
-        "hint": "Za tři sekundy urazí přibližně jeden kilometr.",
-        "explanation": "Rychlost zvuku ve vzduchu při 20 °C je asi 343 m/s."
-      },
-      {
-        "category": "Počasí a blesky",
-        "text": "Kolik milimetrů deště spadne v Česku průměrně za celý jeden rok?",
-        "unit": "mm",
-        "answer": 680,
-        "hint": "Na horách je to přes tisíc, v nížinách kolem pěti set.",
-        "explanation": "Dlouhodobý celorepublikový průměr je kolem 670–690 mm ročně."
-      }
-    ]
-  },
-  {
-    "theme": "Fotbalový svět",
-    "questions": [
-      {
-        "category": "Fotbalový svět",
-        "text": "Kolik gramů váží oficiální fotbalový míč velikosti 5?",
-        "unit": "gramů",
-        "answer": 430,
-        "hint": "Je těžší než čtvrtkilové máslo, ale lehčí než půl kilogramu.",
-        "explanation": "Pravidla určují hmotnost míče mezi 410 a 450 gramy."
-      },
-      {
-        "category": "Fotbalový svět",
-        "text": "Kolik metrů je od penaltového puntíku k brankové čáře?",
-        "unit": "metrů",
-        "answer": 11,
-        "hint": "Ne nadarmo se jí česky říká jedenáctka.",
-        "explanation": "Vzdálenost pokutového kopu je přesně 11 metrů (12 yardů)."
-      },
-      {
-        "category": "Fotbalový svět",
-        "text": "Kolik kilometrů průměrně naběhá záložník během jednoho celého 90minutového zápasu?",
-        "unit": "km",
-        "answer": 11,
-        "hint": "Brankář je kolem pěti, útočníci kolem devíti.",
-        "explanation": "Profesionální záložníci naběhají běžně 10 až 12 km za zápas."
-      }
-    ]
-  },
-  {
-    "theme": "Oceány a lodě",
-    "questions": [
-      {
-        "category": "Oceány a lodě",
-        "text": "Kolik procent povrchu planety Země pokrývají oceány a moře?",
-        "unit": "%",
-        "answer": 71,
-        "hint": "Země by se klidně mohla jmenovat Modrá planeta.",
-        "explanation": "Voda pokrývá přibližně 71 % zemského povrchu."
-      },
-      {
-        "category": "Oceány a lodě",
-        "text": "Kolik tisíc tun váží velká moderní výletní loď (např. třída Oasis)?",
-        "unit": "tisíc tun",
-        "answer": 225,
-        "hint": "Jde o plovoucí město pro víc než šest tisíc pasažérů.",
-        "explanation": "Hrubá prostornost a výtlak těchto gigantů se pohybuje kolem 225 000 tun."
-      },
-      {
-        "category": "Oceány a lodě",
-        "text": "Kolik kilometrů měří Suezský průplav?",
-        "unit": "km",
-        "answer": 193,
-        "hint": "Spojuje Středozemní a Rudé moře a šetří lodím cestu kolem celé Afriky.",
-        "explanation": "Suezský průplav je dlouhý asi 193 km."
-      }
-    ]
-  },
-  {
-    "theme": "Domácí mazlíčci",
-    "questions": [
-      {
-        "category": "Domácí mazlíčci",
-        "text": "Kolik let průměrně žije pes středního plemene?",
-        "unit": "let",
-        "answer": 12,
-        "hint": "Velká plemena o něco méně, malá zase více.",
-        "explanation": "Průměrná délka života středního psa je zhruba 11 až 14 let."
-      },
-      {
-        "category": "Domácí mazlíčci",
-        "text": "Kolik hodin denně dokáže prospat či podřimovat dospělá kočka?",
-        "unit": "hodin",
-        "answer": 15,
-        "hint": "Kočky jsou přebornice v odpočinku, prospí většinu dne.",
-        "explanation": "Dospělá kočka spí průměrně 14 až 16 hodin denně."
-      },
-      {
-        "category": "Domácí mazlíčci",
-        "text": "Kolik milionů psů a koček dohromady žije v českých domácnostech?",
-        "unit": "milionů",
-        "answer": 3.5,
-        "hint": "Česko je známé jako národ pejskařů a milovníků koček.",
-        "explanation": "Dohromady se v ČR chová kolem 2 milionů psů a zhruba 1,5 milionu koček."
-      }
-    ]
-  },
-  {
-    "theme": "Pražská MHD",
-    "questions": [
-      {
-        "category": "Pražská MHD",
-        "text": "Kolik stanic má celkem pražské metro na všech třech linkách (A, B, C)?",
-        "unit": "stanic",
-        "answer": 61,
-        "hint": "Přestupní stanice se obvykle počítají za každou linku zvlášť, nebo 58 unikátních.",
-        "explanation": "Pražské metro má celkem 61 stanic (3 přestupní jsou počítány dvakrát)."
-      },
-      {
-        "category": "Pražská MHD",
-        "text": "Kolik kilometrů kolejí má pražská tramvajová síť (obousměrně jako délka tratí)?",
-        "unit": "km",
-        "answer": 142,
-        "hint": "Patří k největším tramvajovým sítím ve střední Evropě.",
-        "explanation": "Délka tramvajových tratí v Praze je kolem 142 km."
-      },
-      {
-        "category": "Pražská MHD",
-        "text": "Kolik metrů pod zemí leží nejhlubší stanice pražského metra (Náměstí Míru)?",
-        "unit": "metrů",
-        "answer": 53,
-        "hint": "Jízda po eskalátoru tam trvá víc než dvě minuty.",
-        "explanation": "Náměstí Míru se nachází v hloubce 53 metrů pod povrchem."
-      }
-    ]
-  },
-  {
-    "theme": "Hudební nástroje",
-    "questions": [
-      {
-        "category": "Hudební nástroje",
-        "text": "Kolik strun má dohromady standardní koncertní harfa?",
-        "unit": "strun",
-        "answer": 47,
-        "hint": "Je to skoro jako polovina klavíru na jednom dřevěném rámu.",
-        "explanation": "Velká pedálová harfa má obvykle 47 strun."
-      },
-      {
-        "category": "Hudební nástroje",
-        "text": "Kolik gramů váží průměrné koncertní housle?",
-        "unit": "gramů",
-        "answer": 400,
-        "hint": "Jsou překvapivě lehké, méně než půl kila dřeva.",
-        "explanation": "Housle bez smyčce váží kolem 380–450 gramů."
-      },
-      {
-        "category": "Hudební nástroje",
-        "text": "Kolik metrů trubky by vzniklo, kdyby se rozmotal běžný lesní roh (horna)?",
-        "unit": "metrů",
-        "answer": 3.7,
-        "hint": "Je to skoro čtyři metry mosazné trubky smotané do kruhu.",
-        "explanation": "Rozvinutá délka trubky lesního rohu je asi 3,7 metru."
-      }
-    ]
-  },
-  {
-    "theme": "Záhady lidského mozku",
-    "questions": [
-      {
-        "category": "Záhady lidského mozku",
-        "text": "Kolik gramů přibližně váží mozek dospělého člověka?",
-        "unit": "gramů",
-        "answer": 1400,
-        "hint": "Je to asi dvě procenta celkové tělesné hmotnosti.",
-        "explanation": "Lidský mozek váží průměrně kolem 1 300 až 1 500 gramů."
-      },
-      {
-        "category": "Záhady lidského mozku",
-        "text": "Kolik procent celkové energie těla spotřebuje mozek v klidu?",
-        "unit": "%",
-        "answer": 20,
-        "hint": "I když váží jen zlomek těla, je to obrovský žrout energie.",
-        "explanation": "Mozek spotřebuje zhruba 20 % energie a kyslíku celého těla."
-      },
-      {
-        "category": "Záhady lidského mozku",
-        "text": "Kolik miliard neuronů má přibližně lidský mozek?",
-        "unit": "miliard",
-        "answer": 86,
-        "hint": "Donedávna se uvádělo sto, novější výzkumy číslo trochu snížily.",
-        "explanation": "Odhaduje se, že lidský mozek obsahuje asi 86 miliard neuronů."
-      }
-    ]
-  },
-  {
-    "theme": "Světové kuchyně",
-    "questions": [
-      {
-        "category": "Světové kuchyně",
-        "text": "Kolik stupňů Celsia mívá pravá neapolská pec na pizzu?",
-        "unit": "°C",
-        "answer": 450,
-        "hint": "Pizza je v ní hotová za pouhých 60 až 90 sekund.",
-        "explanation": "Teplota v neapolské peci na dřevo se pohybuje mezi 430 a 485 °C."
-      },
-      {
-        "category": "Světové kuchyně",
-        "text": "Kolik kalorií má přibližně jedna běžná porce sushi maki (6 kousků s lososem)?",
-        "unit": "kcal",
-        "answer": 250,
-        "hint": "Je to spíš lehčí svačina nebo menší oběd.",
-        "explanation": "Šest kousků lososového maki má kolem 220–280 kcal."
-      },
-      {
-        "category": "Světové kuchyně",
-        "text": "Kolik milionů pizz se odhadem sní každý den jen ve Spojených státech?",
-        "unit": "milionů",
-        "answer": 3,
-        "hint": "Statisíce lidí tam mají pizzu k večeři každý večer.",
-        "explanation": "V USA se denně prodá a sní zhruba 3 miliony pizz."
-      }
-    ]
-  },
-  {
-    "theme": "Letectví a obloha",
-    "questions": [
-      {
-        "category": "Letectví a obloha",
-        "text": "Kolik kilometrů za hodinu je běžná cestovní rychlost dopravního letadla?",
-        "unit": "km/h",
-        "answer": 880,
-        "hint": "Z Prahy do Londýna to tak zabere něco málo přes hodinu a půl.",
-        "explanation": "Dopravní letadla létají obvykle rychlostí 850–920 km/h."
-      },
-      {
-        "category": "Letectví a obloha",
-        "text": "Kolik metrů pod mořem bys našel nejníže položené letiště na světě (Bar Yehuda v Izraeli)?",
-        "unit": "metrů",
-        "answer": 378,
-        "hint": "Nachází se u Mrtvého moře, hluboko pod hladinou světového oceánu.",
-        "explanation": "Leží 378 metrů pod hladinou moře."
-      },
-      {
-        "category": "Letectví a obloha",
-        "text": "Kolik letadel je v běžný den v jednu chvíli současně ve vzduchu po celém světě?",
-        "unit": "tisíc",
-        "answer": 12,
-        "hint": "Podle Flightradar24 jich jsou vždy tisíce až kilotisíce.",
-        "explanation": "Ve špičce je ve vzduchu současně zhruba 10 000 až 14 000 dopravních letadel."
-      }
-    ]
-  },
-  {
-    "theme": "Voda a domácnost",
-    "questions": [
-      {
-        "category": "Voda a domácnost",
-        "text": "Kolik litrů vody spotřebuje jedno napuštění běžné koupací vany?",
-        "unit": "litrů",
-        "answer": 150,
-        "hint": "Je to zhruba třikrát až čtyřikrát víc než při krátké sprše.",
-        "explanation": "Do standardní vany se vejde přibližně 130 až 180 litrů vody."
-      },
-      {
-        "category": "Voda a domácnost",
-        "text": "Kolik procent pitné vody v české domácnosti se průměrně spláchne v toaletě?",
-        "unit": "%",
-        "answer": 30,
-        "hint": "Je to překvapivě velký kus celkové denní spotřeby.",
-        "explanation": "Splachování tvoří zhruba 25–35 % spotřeby vody v bytě."
-      },
-      {
-        "category": "Voda a domácnost",
-        "text": "Kolik litrů vody vypije průměrný člověk za celý jeden rok (jen jako pití, bez vaření)?",
-        "unit": "litrů",
-        "answer": 730,
-        "hint": "Pokud se řídíš doporučením kolem dvou litrů denně.",
-        "explanation": "365 dní × 2 litry = 730 litrů vody ročně."
-      }
-    ]
-  },
-  {
-    "theme": "Stromy a lesy",
-    "questions": [
-      {
-        "category": "Stromy a lesy",
-        "text": "Kolik procent rozlohy České republiky pokrývají lesy?",
-        "unit": "%",
-        "answer": 34,
-        "hint": "Je to zhruba třetina celé naší země.",
-        "explanation": "Lesy pokrývají přibližně 34 % území Česka."
-      },
-      {
-        "category": "Stromy a lesy",
-        "text": "Kolik let může žít památná lípa velkolistá v dobrých podmínkách?",
-        "unit": "let",
-        "answer": 800,
-        "hint": "Některé naše památné stromy pamatují i středověk.",
-        "explanation": "Lípy se běžně dožívají 500 až 1 000 let."
-      },
-      {
-        "category": "Stromy a lesy",
-        "text": "Kolik kilogramů dřeva přibližně obsahuje jeden metr krychlový (kubík) suchého smrku?",
-        "unit": "kg",
-        "answer": 470,
-        "hint": "Smrk je lehčí než dub, takže plave na vodě.",
-        "explanation": "Kubík suchého smrkového dřeva váží kolem 450–500 kg."
-      }
-    ]
-  },
-  {
-    "theme": "Vesmírný výzkum",
-    "questions": [
-      {
-        "category": "Vesmírný výzkum",
-        "text": "Kolik kilometrů od Země obíhá Mezinárodní vesmírná stanice (ISS)?",
-        "unit": "km",
-        "answer": 408,
-        "hint": "Když si ji představíš jako vzdálenost po zemi, je to asi jako z Prahy do Vídně a kousek dál.",
-        "explanation": "ISS obíhá ve výšce přibližně 400–420 km nad povrchem."
-      },
-      {
-        "category": "Vesmírný výzkum",
-        "text": "Kolik minut trvá stanici ISS, než jednou obletí celou naši planetu?",
-        "unit": "minut",
-        "answer": 92,
-        "hint": "Astronauti na palubě zažijí šestnáct východů a západů slunce denně.",
-        "explanation": "Jeden oběh kolem Země trvá přibližně 92 minut."
-      },
-      {
-        "category": "Vesmírný výzkum",
-        "text": "Kolik lidí celkem kdy vstoupilo na povrch Měsíce?",
-        "unit": "lidí",
-        "answer": 12,
-        "hint": "Všichni byli členy amerických misí Apollo v letech 1969–1972.",
-        "explanation": "Po Měsíci se zatím prošlo přesně 12 astronautů."
-      }
-    ]
-  },
-  {
-    "theme": "Technologie kolem nás",
-    "questions": [
-      {
-        "category": "Technologie kolem nás",
-        "text": "Kolik miliard chytrých telefonů se odhadem používá po celém světě?",
-        "unit": "miliard",
-        "answer": 7,
-        "hint": "Je to skoro tolik, kolik je na Zemi všech lidí.",
-        "explanation": "Celosvětově se aktivně používá kolem 6,8 až 7,2 miliardy smartphonů."
-      },
-      {
-        "category": "Technologie kolem nás",
-        "text": "Kolik wattů průměrně spotřebuje moderní LED žárovka, která svítí jako stará 60W?",
-        "unit": "W",
-        "answer": 8,
-        "hint": "Je to zhruba sedmkrát až osmkrát úspornější než klasická wolframová žárovka.",
-        "explanation": "Ekvivalent 60W žárovky mívá příkon kolem 7–9 W."
-      },
-      {
-        "category": "Technologie kolem nás",
-        "text": "Kolik tisíc cyklů nabíjení obvykle vydrží baterie běžného mobilu, než výrazně klesne její kapacita?",
-        "unit": "set",
-        "answer": 5,
-        "hint": "Při nabíjení každý den je to zhruba na rok a půl až dva roky plného výkonu.",
-        "explanation": "Běžné Li-ion baterie mají životnost kolem 500 plných nabíjecích cyklů (5 set)."
-      }
-    ]
-  },
-  {
-    "theme": "Zimní sporty",
-    "questions": [
-      {
-        "category": "Zimní sporty",
-        "text": "Kolik stupňů Celsia mívá ledová plocha na hokejovém stadionu?",
-        "unit": "°C",
-        "answer": -5,
-        "hint": "Pro rychlý hokej musí být led tvrdý a suchý, ne měkký.",
-        "explanation": "Teplota ledu na hokejové zápasy se udržuje kolem -4 až -6 °C."
-      },
-      {
-        "category": "Zimní sporty",
-        "text": "Kolik kilometrů měří nejdelší sjezdovka v Česku (Klínovec – Jáchymovská)?",
-        "unit": "km",
-        "answer": 2.95,
-        "hint": "Je to bezmála tři kilometry dlouhý sjezd.",
-        "explanation": "Jáchymovská sjezdovka měří přibližně 2 950 metrů."
-      },
-      {
-        "category": "Zimní sporty",
-        "text": "Kolik minut trvá jedna třetina čistého času v hokeji?",
-        "unit": "minut",
-        "answer": 20,
-        "hint": "Dohromady tři třetiny dají hodinu čisté hry.",
-        "explanation": "Jedna třetina trvá přesně 20 minut čistého času."
-      }
-    ]
-  },
-  {
-    "theme": "Kouzelné rostliny",
-    "questions": [
-      {
-        "category": "Kouzelné rostliny",
-        "text": "Kolik kilometrů kořenů dokáže za jeden rok vytvořit jedna jediná rostlina žita?",
-        "unit": "km",
-        "answer": 600,
-        "hint": "Pod zemí je to obrovská síť mikroskopických vlásků.",
-        "explanation": "Studie ukázaly, že jedna rostlina žita může vytvořit přes 600 km kořenů."
-      },
-      {
-        "category": "Kouzelné rostliny",
-        "text": "Kolik dní vydrží některé druhy kaktusů bez jediné kapky vody v poušti?",
-        "unit": "dní",
-        "answer": 730,
-        "hint": "Dokážou přežít i několik let sucha v řadě.",
-        "explanation": "Velké pouštní kaktusy přežijí běžně i 2 roky (přes 700 dní) bez deště."
-      },
-      {
-        "category": "Kouzelné rostliny",
-        "text": "Kolik gramů šafránu vznikne z přibližně 150 květů šafránu setého?",
-        "unit": "gramů",
-        "answer": 1,
-        "hint": "Právě proto je šafrán nejdražším kořením na světě.",
-        "explanation": "Na jeden jediný gram sušeného šafránu je potřeba asi 150 květů."
-      }
-    ]
-  },
-  {
-    "theme": "Lidská smysly",
-    "questions": [
-      {
-        "category": "Lidská smysly",
-        "text": "Kolik tisíc chuťových pohárků má přibližně dospělý člověk na jazyku?",
-        "unit": "tisíc",
-        "answer": 8,
-        "hint": "S věkem jich postupně ubývá, děti jich mají víc.",
-        "explanation": "Průměrný dospělý má mezi 5 000 a 10 000 chuťových pohárků."
-      },
-      {
-        "category": "Lidská smysly",
-        "text": "Kolikrát za minutu mrkne člověk, když právě intenzivně nečte obrazovku?",
-        "unit": "krát",
-        "answer": 15,
-        "hint": "U monitoru toto číslo klesá klidně i na polovinu.",
-        "explanation": "Běžná frekvence mrkání je 15 až 20krát za minutu."
-      },
-      {
-        "category": "Lidská smysly",
-        "text": "Kolik milionů různých odstínů barev dokáže rozlišit zdravé lidské oko?",
-        "unit": "milionů",
-        "answer": 10,
-        "hint": "Většina lidí rozliší obrovskou paletu barev od fialové po červenou.",
-        "explanation": "Odhaduje se, že lidské oko vnímá kolem 10 milionů barevných odstínů."
-      }
-    ]
-  },
-  {
-    "theme": "Rekordy rychlosti",
-    "questions": [
-      {
-        "category": "Rekordy rychlosti",
-        "text": "Kolik kilometrů za hodinu je rychlost zvuku u hladiny moře (Mach 1)?",
-        "unit": "km/h",
-        "answer": 1235,
-        "hint": "Je to zhruba dvanáctkrát rychleji, než jezdí auto na okresce.",
-        "explanation": "Mach 1 odpovídá zhruba 1 235 km/h při 20 °C."
-      },
-      {
-        "category": "Rekordy rychlosti",
-        "text": "Kolik kilometrů za hodinu vyvinul nejrychlejší člověk planety Usain Bolt při svém světovém rekordu?",
-        "unit": "km/h",
-        "answer": 44.7,
-        "hint": "Ve špičce běžel rychleji než městský autobus.",
-        "explanation": "Jeho maximální dosažená rychlost byla 44,72 km/h."
-      },
-      {
-        "category": "Rekordy rychlosti",
-        "text": "Kolik kilometrů za hodinu dosahuje nejrychlejší pozemní vlak světa (šanghajský maglev v běžném provozu)?",
-        "unit": "km/h",
-        "answer": 431,
-        "hint": "Vznáší se na magnetickém polštáři bez tření kol o koleje.",
-        "explanation": "Běžná maximální provozní rychlost byla 431 km/h."
-      }
-    ]
-  },
-  {
-    "theme": "Běžné předměty",
-    "questions": [
-      {
-        "category": "Běžné předměty",
-        "text": "Kolik stran má jedna klasická standardní dřevěná tužka (tvar hranolu)?",
-        "unit": "stran",
-        "answer": 6,
-        "hint": "Díky tomuto tvaru se nekutálí ze stolu.",
-        "explanation": "Běžná školní tužka je šestihranná, má tedy 6 stran."
-      },
-      {
-        "category": "Běžné předměty",
-        "text": "Kolik gramů váží jedna obyčejná kancelářská svorka?",
-        "unit": "gramu",
-        "answer": 1,
-        "hint": "Do desetigramového pytlíčku by se jich vešlo zhruba deset.",
-        "explanation": "Standardní malá kancelářská svorka váží kolem 0,5 až 1 gramu."
-      },
-      {
-        "category": "Běžné předměty",
-        "text": "Kolik centimetrů má přesně na délku kratší strana papíru formátu A4?",
-        "unit": "cm",
-        "answer": 21,
-        "hint": "Rozměr 21 × 29,7 cm zná skoro každý z tiskárny.",
-        "explanation": "Šířka formátu A4 je přesně 21 cm."
-      }
-    ]
-  },
-  {
-    "theme": "Cesta do školy a práce",
-    "questions": [
-      {
-        "category": "Cesta do školy a práce",
-        "text": "Kolik minut denně průměrný Čech stráví dojížděním do práce (tam i zpět)?",
-        "unit": "minut",
-        "answer": 50,
-        "hint": "Jedna cesta tak většinou zabere necelou půlhodinu.",
-        "explanation": "Průměrná doba dojíždění v ČR je kolem 25 minut jedním směrem (50 min denně)."
-      },
-      {
-        "category": "Cesta do školy a práce",
-        "text": "Kolik kilometrů za rok nachodí průměrný kancelářský pracovník (při 5 000 krocích denně)?",
-        "unit": "km",
-        "answer": 1370,
-        "hint": "Jeden krok je zhruba tři čtvrtě metru.",
-        "explanation": "5 000 × 0,75 m × 365 dní = přibližně 1 369 km ročně."
-      },
-      {
-        "category": "Cesta do školy a práce",
-        "text": "Kolik schodů má běžné jedno patro v panelovém domě?",
-        "unit": "schodů",
-        "answer": 18,
-        "hint": "Obvykle jsou to dvě ramena po osmi až deseti stupních.",
-        "explanation": "Standardní patro mívá 16 až 20 schodů."
-      }
-    ]
-  },
-  {
-    "theme": "Svatby a oslavy",
-    "questions": [
-      {
-        "category": "Svatby a oslavy",
-        "text": "Kolik sekund trvá průměrné odpočítávání do půlnoci na Silvestra?",
-        "unit": "sekund",
-        "answer": 10,
-        "hint": "Od desítky až do nuly, klasika každého konce roku.",
-        "explanation": "Standardní silvestrovské odpočítávání je 10 sekund."
-      },
-      {
-        "category": "Svatby a oslavy",
-        "text": "Kolik litrů sektu se průměrně otevírá na velké svatbě pro 100 hostů na přípitek?",
-        "unit": "litrů",
-        "answer": 15,
-        "hint": "Počítej s jednou skleničkou na každého (z jedné láhve je asi 6 skleniček).",
-        "explanation": "Na 100 hostů vychází asi 17–20 láhví, tedy kolem 15 litrů sektu."
-      },
-      {
-        "category": "Svatby a oslavy",
-        "text": "Kolik gramů váží klasická jedna vrstva velkého dortu pro 30 lidí (celý dort má cca 4–5 kg)?",
-        "unit": "gramů",
-        "answer": 150,
-        "hint": "Na jednoho hosta se počítá tak jedna pořádná porce.",
-        "explanation": "Běžná porce dortu se pohybuje kolem 120–160 gramů."
-      }
-    ]
-  },
-  {
-    "theme": "Záhady oceánů",
-    "questions": [
-      {
-        "category": "Záhady oceánů",
-        "text": "Kolik procent ze všech známých mořských živočichů žije v blízkosti korálových útesů?",
-        "unit": "%",
-        "answer": 25,
-        "hint": "I když útesy pokrývají jen zlomek oceánu, jsou domovem pro čtvrtinu druhů.",
-        "explanation": "Korálové útesy hostí přibližně 25 % veškerého mořského života."
-      },
-      {
-        "category": "Záhady oceánů",
-        "text": "Kolik metrů dokáže měřit největší známa medúza (talířovka obrovská)?",
-        "unit": "metrů",
-        "answer": 36,
-        "hint": "Její žahavá chapadla jsou delší než modrá velryba.",
-        "explanation": "Nejdelší změřený exemplář měl chapadla dlouhá 36,5 metru."
-      },
-      {
-        "category": "Záhady oceánů",
-        "text": "Kolik stupňů Celsia má voda v těch nejhlubších částech světového oceánu?",
-        "unit": "°C",
-        "answer": 2,
-        "hint": "Je tam naprostá tma a voda je těsně nad bodem mrazu.",
-        "explanation": "Teplota vody v hlubokém oceánu se pohybuje mezi 1 a 4 °C."
-      }
-    ]
-  }
-];
-
       const TZ = 'Europe/Prague';
       const QUESTION_LIMIT_SEC = 120;
       const ARCHIVE_START_ISO = '2026-11-09';
-      const STORAGE_KEY = 'odhadni_cz_v10';
+      const STORAGE_KEY = 'odhadni_cz_v11';
+      const PLAYER_STORAGE_KEY = 'odhadni_cz_player_v1';
+
+      const SUPABASE_CONFIG = {
+        url: 'https://unhjshjiygdlstooltyq.supabase.co',
+        anonKey: 'sb_publishable_m2ob2L4FYswvu33_PVSzcQ_lgkq4FYA',
+        table: 'scores'
+      };
+
+      const themeCache = new Map();
 
       function getPragueIso(dateObj) {
         try {
@@ -1655,30 +349,16 @@
         const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2] + delta, 12));
         return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
       }
-
-      // Dynamický generátor dne: pro každý den od ARCHIVE_START_ISO až do dneška (a libovolně do budoucna)
-      // vrátí unikátní výzvu z THEME_POOL. Starší dny (min. 40 dní zpět) jsou automaticky v archivu.
-      function getDaySet(dateIso) {
-        const dayOffset = Math.max(0, diffDaysIso(dateIso, ARCHIVE_START_ISO));
-        const poolIdx = dayOffset % THEME_POOL.length;
-        const t = THEME_POOL[poolIdx];
-        return {
-          dayNumber: dayOffset + 1,
-          date: dateIso,
-          theme: t.theme,
-          questions: t.questions.map(q => Object.assign({}, q, { category: t.theme }))
-        };
+      function dayNumberFor(dateIso) {
+        return Math.max(1, diffDaysIso(dateIso, ARCHIVE_START_ISO) + 1);
       }
-
       function getAllArchiveDates() {
         const todayIso = getPragueIso();
         const totalDays = Math.max(40, diffDaysIso(todayIso, ARCHIVE_START_ISO) + 1);
         const start = addDaysIso(todayIso, -(totalDays - 1));
         const dates = [];
-        for (let i = 0; i < totalDays; i++) {
-          dates.push(addDaysIso(start, i));
-        }
-        return dates; // nejstarší -> nejnovější (dnešek je poslední)
+        for (let i = 0; i < totalDays; i++) dates.push(addDaysIso(start, i));
+        return dates;
       }
 
       function loadData() {
@@ -1691,13 +371,71 @@
       }
       function saveData(data) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (err) {} }
 
+      function sanitizePlayerName(name) {
+        const cleaned = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+        return cleaned || 'Anonym';
+      }
+      function getOrCreatePlayer() {
+        try {
+          const raw = localStorage.getItem(PLAYER_STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.id) return { id: String(p.id), name: sanitizePlayerName(p.name || 'Anonym') };
+          }
+        } catch (err) {}
+        const id = 'p_' + (crypto && crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10)));
+        const player = { id, name: 'Anonym' };
+        try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (err) {}
+        return player;
+      }
+      function savePlayerName(name) {
+        const player = getOrCreatePlayer();
+        player.name = sanitizePlayerName(name);
+        try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (err) {}
+        return player;
+      }
+
+      async function rpcCall(fnName, body) {
+        const endpoint = SUPABASE_CONFIG.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + fnName;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_CONFIG.anonKey,
+            'Authorization': 'Bearer ' + SUPABASE_CONFIG.anonKey
+          },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('rpc_' + fnName + '_' + res.status);
+        return await res.json();
+      }
+
+      async function fetchDailyQuestions(dateIso) {
+        const rows = await rpcCall('get_daily_questions', { p_date: dateIso });
+        const list = Array.isArray(rows) ? rows.slice().sort((a, b) => a.slot - b.slot) : [];
+        const theme = list[0]?.theme || ('Výzva #' + dayNumberFor(dateIso));
+        themeCache.set(dateIso, theme);
+        return {
+          dayNumber: dayNumberFor(dateIso),
+          date: dateIso,
+          theme,
+          questions: list.map(q => ({
+            slot: q.slot,
+            category: q.theme || theme,
+            text: q.question_text,
+            hint: q.hint || '',
+            unit: q.unit || ''
+          }))
+        };
+      }
+
       const screens = {
         landing: document.getElementById('landingScreen'),
         archive: document.getElementById('archiveScreen'),
         game: document.getElementById('gameScreen'),
         results: document.getElementById('resultsScreen')
       };
-      const state = { currentSet: null, dateIso: '', qIdx: 0, results: [], timeLeft: QUESTION_LIMIT_SEC, timerId: null, locked: false, hintUsed: false };
+      const state = { currentSet: null, dateIso: '', qIdx: 0, results: [], timeLeft: QUESTION_LIMIT_SEC, timerId: null, locked: false, hintUsed: false, submitting: false };
 
       function showScreen(name) {
         stopTimer(); closeCalcModal(); closeHintModal(); closeNickModal(); if (name !== 'results') stopLiveUpdates();
@@ -1708,35 +446,35 @@
       function parseNum(str) { return !str ? NaN : parseFloat(str.replace(/\s+/g, '').replace(',', '.')); }
       function formatMMSS(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
       function streakWord(n) { return n === 1 ? 'den' : (n >= 2 && n <= 4 ? 'dny' : 'dní'); }
-
-      function scoreQuestion(guess, actual, timedOut) {
-        if (timedOut || isNaN(guess) || guess <= 0 || actual <= 0)
-          return { points: 0, verdict: timedOut ? 'Vypršel čas!' : 'Bez bodů', diffText: 'Bez platného odhadu', emoji: '🟥' };
-        const logDiff = Math.abs(Math.log10(guess / actual));
-        const points = Math.round(Math.max(0, 1 - Math.pow(logDiff / 1.2, 1.3)) * 1000);
-        const relPct = Math.round((Math.abs(guess - actual) / actual) * 100);
-        const diffText = relPct === 0 ? 'Přesná trefa!' : 'Odchylka ' + relPct + ' %';
-        let verdict = 'Dost vedle', emoji = '🟥';
-        if (points >= 900) { verdict = points === 1000 ? 'Dokonalý zásah!' : 'Výborný odhad!'; emoji = '🟩'; }
-        else if (points >= 650) { verdict = 'Velmi slušné!'; emoji = '🟨'; }
-        else if (points >= 350) { verdict = 'Trochu ulétlo'; emoji = '🟧'; }
-        return { points, verdict, diffText, emoji };
+      function pointsEmoji(pts) {
+        if (pts >= 900) return '🟩';
+        if (pts >= 650) return '🟨';
+        if (pts >= 350) return '🟧';
+        return '🟥';
       }
 
-      function renderRecentThemes() {
+      async function renderRecentThemes() {
         const grid = document.getElementById('recentThemesGrid');
         if (!grid) return;
         const todayIso = getPragueIso();
         const items = [];
         for (let i = 0; i < 4; i++) {
           const iso = addDaysIso(todayIso, -i);
-          const s = getDaySet(iso);
-          items.push({ iso, s, isToday: i === 0 });
+          let theme = themeCache.get(iso);
+          if (!theme) {
+            try {
+              const s = await fetchDailyQuestions(iso);
+              theme = s.theme;
+            } catch {
+              theme = 'Denní výzva';
+            }
+          }
+          items.push({ iso, dayNumber: dayNumberFor(iso), theme, isToday: i === 0 });
         }
         grid.innerHTML = items.map(it =>
           '<button type="button" data-iso="' + it.iso + '" class="recent-theme-btn rounded-xl border-2 border-[#111827] p-2.5 text-center transition-colors hover:bg-emerald-50 cursor-pointer ' + (it.isToday ? 'bg-emerald-50' : 'bg-gray-50') + '">' +
-            '<div class="text-[11px] font-bold ' + (it.isToday ? 'text-[#059669]' : 'text-gray-500') + '">' + (it.isToday ? 'Dnes • #' + it.s.dayNumber : it.iso) + '</div>' +
-            '<div class="font-display font-bold text-xs text-[#111827] mt-0.5 leading-tight">' + it.s.theme + '</div>' +
+            '<div class="text-[11px] font-bold ' + (it.isToday ? 'text-[#059669]' : 'text-gray-500') + '">' + (it.isToday ? 'Dnes • #' + it.dayNumber : it.iso) + '</div>' +
+            '<div class="font-display font-bold text-xs text-[#111827] mt-0.5 leading-tight">' + escapeHtml(it.theme) + '</div>' +
           '</button>'
         ).join('');
         grid.querySelectorAll('.recent-theme-btn').forEach(btn => {
@@ -1744,13 +482,16 @@
         });
       }
 
-      function refreshLanding() {
+      async function refreshLanding() {
         const data = loadData(), todayIso = getPragueIso();
-        const todaySet = getDaySet(todayIso);
         document.getElementById('landingStreakText').textContent = 'Série: ' + data.streak + ' ' + streakWord(data.streak);
-        document.getElementById('heroEditionText').textContent = 'Dnešní výzva #' + todaySet.dayNumber + ' • ' + todaySet.theme + ' • ' + todayIso;
+        document.getElementById('heroEditionText').textContent = 'Dnešní výzva #' + dayNumberFor(todayIso) + ' • ' + todayIso;
         document.getElementById('playTodayBtnText').textContent = data.byDate[todayIso] ? 'Zobrazit dnešní výsledek' : 'Hrát dnešní výzvu';
-        renderRecentThemes();
+        await renderRecentThemes();
+        try {
+          const todaySet = await fetchDailyQuestions(todayIso);
+          document.getElementById('heroEditionText').textContent = 'Dnešní výzva #' + todaySet.dayNumber + ' • ' + todaySet.theme + ' • ' + todayIso;
+        } catch {}
       }
 
       function renderWeeklyOverview(data, todayIso) {
@@ -1776,21 +517,21 @@
         const data = loadData(), todayIso = getPragueIso();
         renderWeeklyOverview(data, todayIso);
         const grid = document.getElementById('archiveGrid'); grid.innerHTML = '';
-        const dates = getAllArchiveDates().reverse(); // nejnovější (dnes) nahoře
+        const dates = getAllArchiveDates().reverse();
         document.getElementById('archiveCountText').textContent = 'Dostupné dny v archivu: ' + dates.length;
         dates.forEach(iso => {
-          const set = getDaySet(iso), rec = data.byDate[iso], isToday = iso === todayIso;
+          const dayNum = dayNumberFor(iso), rec = data.byDate[iso], isToday = iso === todayIso;
+          const themeLabel = rec?.theme || themeCache.get(iso) || 'Denní výzva';
           const card = document.createElement('button'); card.type = 'button';
           card.className = 'neo-card-sm p-4 text-left flex flex-col justify-between gap-3 hover:bg-emerald-50/40 transition-colors cursor-pointer';
           const statusHtml = rec
-            ? '<span class="text-xs font-bold text-[#059669]">Odehráno • ' + rec.total.toLocaleString('cs-CZ') + ' b.</span><span class="text-xs">' + rec.results.map(r => r.emoji).join('') + '</span>'
+            ? '<span class="text-xs font-bold text-[#059669]">Odehráno • ' + rec.total.toLocaleString('cs-CZ') + ' b.</span><span class="text-xs">' + (rec.results || []).map(r => r.emoji || '🟩').join('') + '</span>'
             : (isToday ? '<span class="text-xs font-bold text-[#2563EB]">Dnešní výzva → Hrát</span>' : '<span class="text-xs font-bold text-[#2563EB]">Archivní den → Hrát</span>');
           card.innerHTML =
             '<div><div class="flex items-center justify-between gap-2 mb-1">' +
-              '<span class="font-display font-bold text-sm">Výzva #' + set.dayNumber + '</span>' +
+              '<span class="font-display font-bold text-sm">Výzva #' + dayNum + '</span>' +
               (isToday ? '<span class="px-2 py-0.5 rounded-full bg-[#059669] text-white text-[10px] font-bold">Dnes</span>' : '<span class="text-[11px] font-mono text-gray-500">' + iso + '</span>') +
-            '</div><div class="inline-block px-2 py-0.5 mb-2 rounded-full bg-amber-50 border border-[#111827] text-[10px] font-bold text-[#111827]">' + set.theme + '</div>' +
-            '<p class="text-xs text-gray-600">' + set.questions[0].text + '</p></div>' +
+            '</div><div class="inline-block px-2 py-0.5 mb-1 rounded-full bg-amber-50 border border-[#111827] text-[10px] font-bold text-[#111827]">' + escapeHtml(themeLabel) + '</div></div>' +
             '<div class="flex items-center justify-between pt-2 border-t border-gray-100">' + statusHtml + '</div>';
           card.addEventListener('click', () => startDay(iso));
           grid.appendChild(card);
@@ -1821,16 +562,29 @@
             : (i < activeIdx ? 'px-2.5 py-1 rounded-lg border-2 border-[#111827] text-xs font-display font-bold bg-emerald-100 text-[#059669]' : 'px-2.5 py-1 rounded-lg border-2 border-[#111827] text-xs font-display font-bold bg-gray-100 text-gray-500');
         }
       }
-      function startDay(dateIso) {
+
+      async function startDay(dateIso) {
         const data = loadData();
-        const set = getDaySet(dateIso);
-        state.currentSet = set;
         state.dateIso = dateIso;
         if (data.byDate[dateIso]) { renderResults(data.byDate[dateIso]); return; }
-        state.qIdx = 0; state.results = [];
-        document.getElementById('editionThemeGame').textContent = set.theme;
-        showScreen('game'); showQuestion();
+        try {
+          const set = await fetchDailyQuestions(dateIso);
+          if (!set.questions || set.questions.length < 3) {
+            showToast('Pro tento den nejsou v databázi připravené všechny 3 otázky.');
+            return;
+          }
+          state.currentSet = set;
+          state.qIdx = 0;
+          state.results = [];
+          state.submitting = false;
+          document.getElementById('editionThemeGame').textContent = set.theme;
+          showScreen('game');
+          showQuestion();
+        } catch {
+          showToast('Nepodařilo se načíst otázky ze serveru.');
+        }
       }
+
       function showQuestion() {
         const q = state.currentSet.questions[state.qIdx];
         state.locked = false; state.hintUsed = false;
@@ -1850,126 +604,92 @@
         document.getElementById('guessError').classList.add('hidden');
         startTimer(); setTimeout(() => input.focus(), 60);
       }
+
       function lockAnswer(guessVal, timedOut) {
         if (state.locked) return;
         state.locked = true; stopTimer(); closeCalcModal(); closeHintModal();
         const q = state.currentSet.questions[state.qIdx];
-        const raw = scoreQuestion(guessVal, q.answer, timedOut);
         const pen = !timedOut && state.hintUsed;
-        const pts = timedOut ? 0 : Math.max(0, raw.points - (pen ? 50 : 0));
-        state.results.push({ text: q.text, unit: q.unit, guess: timedOut ? null : guessVal, actual: q.answer, points: pts, hintUsed: pen, diffText: raw.diffText, emoji: raw.emoji, timedOut });
+        state.results.push({
+          text: q.text,
+          unit: q.unit,
+          guess: timedOut ? 0 : guessVal,
+          timedOut,
+          hintUsed: pen
+        });
         document.getElementById('questionPane').classList.add('hidden');
         document.getElementById('revealPane').classList.remove('hidden');
         document.getElementById('hintBtn').classList.add('hidden');
-        document.getElementById('revealStatusTag').textContent = timedOut ? 'Čas vypršel' : raw.diffText;
-        document.getElementById('revealHeadline').textContent = raw.emoji + ' ' + raw.verdict;
-        document.getElementById('revGuess').textContent = timedOut ? '—' : formatNum(guessVal);
-        document.getElementById('revActual').textContent = formatNum(q.answer) + ' ' + q.unit;
-        document.getElementById('revPoints').textContent = pts.toLocaleString('cs-CZ');
-        document.getElementById('revDiff').textContent = pen ? raw.diffText + ' (po -50 b.)' : raw.diffText;
-        document.getElementById('revExplanation').textContent = q.explanation;
-        document.getElementById('nextQuestionBtnText').textContent = state.qIdx < 2 ? 'Další otázka' : 'Zobrazit výsledek';
+        document.getElementById('revealStatusTag').textContent = timedOut ? 'Čas vypršel' : 'Uloženo';
+        document.getElementById('revealHeadline').textContent = timedOut ? 'Čas vypršel!' : 'Odhad uložen!';
+        document.getElementById('revGuess').textContent = timedOut ? '—' : (formatNum(guessVal) + ' ' + q.unit);
+        document.getElementById('revHintStatus').textContent = pen ? 'Použita (-50 b.)' : 'Nepoužita';
+        document.getElementById('nextQuestionBtnText').textContent = state.qIdx < 2 ? 'Další otázka' : 'Vyhodnotit výzvu';
       }
-      function advanceGame() {
+
+      async function advanceGame() {
         if (state.qIdx < 2) { state.qIdx += 1; showQuestion(); return; }
-        const total = state.results.reduce((a, r) => a + r.points, 0);
-        const rec = { day: state.currentSet.dayNumber, dateIso: state.dateIso, theme: state.currentSet.theme, total, results: state.results };
-        const data = loadData(); data.byDate[state.dateIso] = rec;
-        const todayIso = getPragueIso();
-        if (state.dateIso === todayIso && data.lastDate !== todayIso) {
-          data.streak = data.lastDate === addDaysIso(todayIso, -1) ? data.streak + 1 : 1;
-          data.lastDate = todayIso;
-        }
-        saveData(data);
-        submitScoreToSupabase(rec).finally(() => renderResults(rec));
-      }
-      function seededRand(seed) { const x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
-      function buildDistribution(dayNum) {
-        const mean = 1650 + (seededRand(dayNum) - 0.5) * 320, std = 520 + (seededRand(dayNum + 13) - 0.5) * 120;
-        const players = 850 + Math.round(seededRand(dayNum + 37) * 1100), bins = []; let sum = 0;
-        for (let i = 0; i < 15; i++) { const z = ((i * 200 + 100) - mean) / std; const v = Math.exp(-0.5 * z * z) + 0.03; bins.push(v); sum += v; }
-        return { norm: bins.map(b => b / sum), players };
-      }
+        if (state.submitting) return;
+        state.submitting = true;
+        const btn = document.getElementById('nextQuestionBtn');
+        btn.disabled = true;
 
-      // === SUPABASE LIVE BACKEND (bez přihlašování, reálná data + Realtime) ===
-      const SUPABASE_CONFIG = {
-        url: 'https://unhjshjiygdlstooltyq.supabase.co',
-        anonKey: 'sb_publishable_m2ob2L4FYswvu33_PVSzcQ_lgkq4FYA',
-        table: 'scores'
-      };
-
-      const PLAYER_STORAGE_KEY = 'odhadni_cz_player_v1';
-
-      function isSupabaseConfigured() {
-        return (
-          SUPABASE_CONFIG.url &&
-          SUPABASE_CONFIG.anonKey &&
-          !SUPABASE_CONFIG.url.includes('TVUJ-PROJEKT') &&
-          true
-        );
-      }
-
-      function getOrCreatePlayer() {
-        try {
-          const raw = localStorage.getItem(PLAYER_STORAGE_KEY);
-          if (raw) {
-            const p = JSON.parse(raw);
-            if (p && p.id) {
-              return { id: String(p.id), name: sanitizePlayerName(p.name || 'Anonym') };
-            }
-          }
-        } catch (err) {}
-        const id = 'p_' + (crypto && crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10)));
-        const player = { id, name: 'Anonym' };
-        try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (err) {}
-        return player;
-      }
-
-      function sanitizePlayerName(name) {
-        const cleaned = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 20);
-        return cleaned || 'Anonym';
-      }
-
-      function savePlayerName(name) {
         const player = getOrCreatePlayer();
-        player.name = sanitizePlayerName(name);
-        try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (err) {}
-        return player;
-      }
+        const guesses = state.results.map(r => r.timedOut ? 0 : Number(r.guess) || 0);
+        const hintsUsed = state.results.map(r => Boolean(r.hintUsed));
 
-      async function submitScoreToSupabase(rec) {
-        if (!isSupabaseConfigured()) return { ok: false, reason: 'not_configured' };
-        const player = getOrCreatePlayer();
-        const endpoint = SUPABASE_CONFIG.url.replace(/\/+$/, '') + '/rest/v1/' + SUPABASE_CONFIG.table;
-        const payload = {
-          date_iso: rec.dateIso,
-          player_id: player.id,
-          player_name: player.name,
-          total: Math.max(0, Math.min(3000, Math.round(Number(rec.total) || 0)))
-        };
         try {
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': SUPABASE_CONFIG.anonKey,
-              'Authorization': 'Bearer ' + SUPABASE_CONFIG.anonKey,
-              'Prefer': 'return=representation'
-            },
-            body: JSON.stringify(payload)
+          const rows = await rpcCall('submit_daily_score', {
+            p_date_iso: state.dateIso,
+            p_player_id: player.id,
+            p_player_name: player.name,
+            p_guesses: guesses,
+            p_hints_used: hintsUsed
           });
-          if (res.status === 409) {
-            return { ok: true, alreadyExists: true };
+          const serverRow = Array.isArray(rows) ? rows[0] : rows;
+          const total = Number(serverRow?.total) || 0;
+          const breakdown = Array.isArray(serverRow?.breakdown) ? serverRow.breakdown : [];
+
+          const detailedResults = state.results.map((r, i) => {
+            const b = breakdown[i] || {};
+            const pts = Number(b.points) || 0;
+            return {
+              text: b.text || r.text,
+              unit: b.unit || r.unit,
+              guess: r.timedOut ? null : r.guess,
+              actual: Number(b.correct_answer) || 0,
+              explanation: b.explanation || '',
+              points: pts,
+              emoji: pointsEmoji(pts),
+              timedOut: r.timedOut
+            };
+          });
+
+          const rec = {
+            day: state.currentSet.dayNumber,
+            dateIso: state.dateIso,
+            theme: state.currentSet.theme,
+            total,
+            results: detailedResults
+          };
+          const data = loadData();
+          data.byDate[state.dateIso] = rec;
+          const todayIso = getPragueIso();
+          if (state.dateIso === todayIso && data.lastDate !== todayIso) {
+            data.streak = data.lastDate === addDaysIso(todayIso, -1) ? data.streak + 1 : 1;
+            data.lastDate = todayIso;
           }
-          if (!res.ok) return { ok: false, reason: 'http_' + res.status };
-          return { ok: true };
-        } catch (err) {
-          return { ok: false, reason: 'network' };
+          saveData(data);
+          renderResults(rec);
+        } catch {
+          showToast('Nepodařilo se odeslat a vyhodnotit skóre.');
+        } finally {
+          state.submitting = false;
+          btn.disabled = false;
         }
       }
 
       async function fetchScoresForDate(dateIso) {
-        if (!isSupabaseConfigured()) return null;
         const endpoint =
           SUPABASE_CONFIG.url.replace(/\/+$/, '') +
           '/rest/v1/' + SUPABASE_CONFIG.table +
@@ -1986,41 +706,25 @@
           if (!res.ok) return null;
           const rows = await res.json();
           return Array.isArray(rows) ? rows : [];
-        } catch (err) {
-          return null;
-        }
+        } catch { return null; }
       }
 
-      let realtimeSocket = null;
-      let realtimeDateIso = '';
-      let pollTimer = null;
-
+      let realtimeSocket = null, realtimeDateIso = '', pollTimer = null;
       function stopLiveUpdates() {
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-        if (realtimeSocket) {
-          try { realtimeSocket.close(); } catch (err) {}
-          realtimeSocket = null;
-        }
+        if (realtimeSocket) { try { realtimeSocket.close(); } catch {} realtimeSocket = null; }
         realtimeDateIso = '';
       }
-
       function startLiveUpdates(dateIso, onUpdate) {
         stopLiveUpdates();
-        if (!isSupabaseConfigured() || !dateIso) return;
         realtimeDateIso = dateIso;
-
-        // Lehký polling každých 20 s jako pojistka
         pollTimer = setInterval(async () => {
           if (realtimeDateIso !== dateIso) return;
           const rows = await fetchScoresForDate(dateIso);
           if (rows) onUpdate(rows);
         }, 20000);
-
-        // Supabase Realtime přes WebSocket (pokud je zapnutá replikace na tabulce scores)
         try {
-          const wsUrl =
-            SUPABASE_CONFIG.url.replace(/^https?:\/\//, 'wss://').replace(/\/+$/, '') +
-            '/realtime/v1/websocket?apikey=' + encodeURIComponent(SUPABASE_CONFIG.anonKey) + '&vsn=1.0.0';
+          const wsUrl = SUPABASE_CONFIG.url.replace(/^https?:\/\//, 'wss://').replace(/\/+$/, '') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SUPABASE_CONFIG.anonKey) + '&vsn=1.0.0';
           const ws = new WebSocket(wsUrl);
           realtimeSocket = ws;
           ws.onopen = () => {
@@ -2038,9 +742,9 @@
                 const rows = await fetchScoresForDate(dateIso);
                 if (rows) onUpdate(rows);
               }
-            } catch (err) {}
+            } catch {}
           };
-        } catch (err) {}
+        } catch {}
       }
 
       function computeRealComparison(rec, rows, mePlayerId) {
@@ -2050,17 +754,10 @@
         const rank = rankIdx >= 0 ? rankIdx + 1 : null;
         const lowerCount = totals.filter(t => t < rec.total).length;
         const percentile = count > 1 ? Math.round((lowerCount / count) * 100) : null;
-
-        // 15 košů po 200 bodech (0–3000) z reálných dat
         const bins = new Array(15).fill(0);
-        totals.forEach(t => {
-          const idx = Math.max(0, Math.min(14, Math.floor(t / 200)));
-          bins[idx] += 1;
-        });
-        const maxBin = Math.max(1, ...bins);
-        return { count, rank, percentile, bins, maxBin, top3: rows.slice(0, 3) };
+        totals.forEach(t => { bins[Math.max(0, Math.min(14, Math.floor(t / 200)))] += 1; });
+        return { count, rank, percentile, bins, maxBin: Math.max(1, ...bins), top3: rows.slice(0, 3) };
       }
-
       function paintChartFromBins(bins, maxBin, recTotal) {
         const svg = document.getElementById('resultsChart'), W = 600, H = 185, padL = 16, padR = 16, padT = 38, padB = 30, cw = W - padL - padR, ch = H - padT - padB;
         const n = bins.length, gap = 6, bw = (cw - gap * (n - 1)) / n;
@@ -2073,16 +770,12 @@
         });
         svg.innerHTML = out;
       }
-
-      function renderTop3UI(comp, mePlayerId, configured) {
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function renderTop3UI(comp, mePlayerId) {
         const list = document.getElementById('top3LeaderboardList');
-        const status = document.getElementById('liveStatusText');
-        if (!configured) {
-          status.textContent = 'Supabase zatím není nastavené (doplň SUPABASE_CONFIG v kódu).';
-          list.innerHTML = '<div class="text-xs text-gray-500">Po doplnění URL a anon klíče se zde zobrazí reálné Top 3 dne.</div>';
-          return;
-        }
-        status.textContent = 'Živá data';
+        document.getElementById('liveStatusText').textContent = 'Živá data';
         if (!comp.top3.length) {
           list.innerHTML = '<div class="text-xs text-gray-500">Zatím žádné výsledky.</div>';
           return;
@@ -2096,11 +789,6 @@
           '</div>';
         }).join('');
       }
-
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      }
-
       function applyLiveRows(rec, rows) {
         const me = getOrCreatePlayer();
         const merged = rows.slice();
@@ -2110,15 +798,11 @@
         merged.sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0));
         const comp = computeRealComparison(rec, merged, me.id);
         const pill = document.getElementById('resPercentilePill');
-        if (comp.count <= 1) {
-          pill.textContent = 'První výsledek dnes';
-        } else if (comp.percentile !== null) {
-          pill.textContent = 'Lepší než ' + comp.percentile + ' %';
-        } else if (comp.rank) {
-          pill.textContent = comp.rank + '. místo';
-        }
+        if (comp.count <= 1) pill.textContent = 'První výsledek dnes';
+        else if (comp.percentile !== null) pill.textContent = 'Lepší než ' + comp.percentile + ' %';
+        else if (comp.rank) pill.textContent = comp.rank + '. místo';
         paintChartFromBins(comp.bins, comp.maxBin, rec.total);
-        renderTop3UI(comp, me.id, true);
+        renderTop3UI(comp, me.id);
       }
 
       function renderResults(rec) {
@@ -2127,31 +811,42 @@
         document.getElementById('resVerdict').textContent = rec.total >= 2600 ? 'Absolutní legenda odhadů!' : (rec.total >= 2100 ? 'Parádní cit pro čísla!' : (rec.total >= 1500 ? 'Velmi slušný výkon.' : 'Zkus další den v archivu!'));
 
         const list = document.getElementById('resQuestionsList'); list.innerHTML = '';
-        rec.results.forEach((r, i) => {
+        (rec.results || []).forEach((r, i) => {
           const row = document.createElement('div');
-          row.className = 'rounded-xl border-2 border-[#111827] bg-white p-3.5 flex items-center justify-between gap-3';
-          row.innerHTML = '<div class="min-w-0 flex-1"><div class="font-bold text-sm">' + r.emoji + ' Q' + (i + 1) + ': ' + r.text + '</div><div class="text-xs text-gray-600">Tvůj tip: <strong>' + (r.timedOut ? 'Čas vypršel' : formatNum(r.guess)) + '</strong> · Správně: <strong>' + formatNum(r.actual) + ' ' + r.unit + '</strong></div></div><div class="px-3 py-1 rounded-lg bg-emerald-50 border-2 border-[#111827] font-display font-bold text-sm text-[#059669]">' + r.points.toLocaleString('cs-CZ') + ' b.</div>';
+          row.className = 'rounded-xl border-2 border-[#111827] bg-white p-3.5 space-y-1';
+          row.innerHTML =
+            '<div class="flex items-center justify-between gap-3">' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="font-bold text-sm">' + (r.emoji || '🟩') + ' Q' + (i + 1) + ': ' + escapeHtml(r.text || '') + '</div>' +
+                '<div class="text-xs text-gray-600">Tvůj tip: <strong>' + (r.timedOut ? 'Čas vypršel' : formatNum(r.guess)) + '</strong> · Správně: <strong>' + formatNum(r.actual) + ' ' + escapeHtml(r.unit || '') + '</strong></div>' +
+              '</div>' +
+              '<div class="px-3 py-1 rounded-lg bg-emerald-50 border-2 border-[#111827] font-display font-bold text-sm text-[#059669]">' + Number(r.points || 0).toLocaleString('cs-CZ') + ' b.</div>' +
+            '</div>' +
+            (r.explanation ? '<div class="text-xs text-gray-500 pt-1">' + escapeHtml(r.explanation) + '</div>' : '');
           list.appendChild(row);
         });
-        document.getElementById('shareResultBtn').dataset.share = 'Odhadni.cz #' + rec.day + ' (' + rec.theme + ')\n' + rec.results.map(r => r.emoji).join('') + ' ' + rec.total + ' / 3 000 b.\nodhadni.cz';
+        document.getElementById('shareResultBtn').dataset.share = 'Odhadni.cz #' + rec.day + ' (' + rec.theme + ')\n' + (rec.results || []).map(r => r.emoji || '🟩').join('') + ' ' + rec.total + ' / 3 000 b.\nodhadni.cz';
 
-        // Výchozí stav před načtením ze Supabase
         const me = getOrCreatePlayer();
         const fallbackBins = new Array(15).fill(0);
         fallbackBins[Math.max(0, Math.min(14, Math.floor(rec.total / 200)))] = 1;
         paintChartFromBins(fallbackBins, 1, rec.total);
-        renderTop3UI({ count: 1, rank: 1, percentile: null, top3: [{ player_id: me.id, player_name: me.name, total: rec.total }] }, me.id, isSupabaseConfigured());
-
+        renderTop3UI({ count: 1, rank: 1, percentile: null, top3: [{ player_id: me.id, player_name: me.name, total: rec.total }] }, me.id);
         showScreen('results');
 
-        if (isSupabaseConfigured()) {
-          const syncNow = async () => {
-            const rows = await fetchScoresForDate(rec.dateIso);
-            if (rows) applyLiveRows(rec, rows);
-          };
-          syncNow();
-          startLiveUpdates(rec.dateIso, rows => applyLiveRows(rec, rows));
-        }
+        const syncNow = async () => {
+          const rows = await fetchScoresForDate(rec.dateIso);
+          if (rows) applyLiveRows(rec, rows);
+        };
+        syncNow();
+        startLiveUpdates(rec.dateIso, rows => applyLiveRows(rec, rows));
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0');
+        setTimeout(() => t.classList.add('opacity-0'), 1800);
       }
 
       const calcModal = document.getElementById('calcModal'), calcExprEl = document.getElementById('calcExpr'), calcDisplayEl = document.getElementById('calcDisplay');
@@ -2199,7 +894,7 @@
       });
       document.getElementById('shareResultBtn').addEventListener('click', e => {
         navigator.clipboard?.writeText(e.currentTarget.dataset.share || '');
-        const t = document.getElementById('toast'); t.classList.remove('opacity-0'); setTimeout(() => t.classList.add('opacity-0'), 1800);
+        showToast('Výsledek zkopírován!');
       });
 
       const nickModal = document.getElementById('nickModal'), nickInput = document.getElementById('nickInput');
@@ -2215,18 +910,18 @@
         savePlayerName(nickInput.value);
         syncPlayerLabel();
         closeNickModal();
-        // Přezdívka se použije pro budoucí odeslané hry (již odeslané skóre nelze přepsat).
       });
       document.getElementById('refreshLeaderboardBtn')?.addEventListener('click', async () => {
         const data = loadData(), todayIso = getPragueIso();
         const rec = state.currentSet && data.byDate[state.dateIso] ? data.byDate[state.dateIso] : data.byDate[todayIso];
-        if (!rec || !isSupabaseConfigured()) return;
+        if (!rec) return;
         const rows = await fetchScoresForDate(rec.dateIso);
         if (rows) applyLiveRows(rec, rows);
       });
 
       syncPlayerLabel();
-      refreshLanding(); showScreen('landing');
+      refreshLanding();
+      showScreen('landing');
     })();
   </script>
 </body>
