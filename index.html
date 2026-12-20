@@ -156,10 +156,10 @@
                 Tvůj odhad v jednotce: <span id="qUnitBadge" class="text-[#059669]">METRŮ</span>
               </label>
               <div class="relative flex items-center">
-                <input id="guessInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Např. 1 200" class="neo-input pr-28" />
+                <input id="guessInput" type="text" inputmode="text" autocomplete="off" placeholder="Např. 1 200 nebo -5" class="neo-input pr-28" />
                 <span id="qUnitInside" class="absolute right-4 text-xs sm:text-sm font-display font-bold uppercase text-gray-500 pointer-events-none">METRŮ</span>
               </div>
-              <p id="guessError" class="hidden mt-2 text-xs font-bold text-[#DC2626]">Zadej prosím platné kladné číslo.</p>
+              <p id="guessError" class="hidden mt-2 text-xs font-bold text-[#DC2626]">Zadej prosím platné číslo (může být i 0 nebo záporné).</p>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
               <button id="toggleCalcBtn" type="button" class="neo-btn neo-btn-blue px-5 py-2.5 text-sm sm:text-base">🧮 Kalkulačka</button>
@@ -174,20 +174,26 @@
         <div id="revealPane" class="hidden space-y-6">
           <div class="space-y-1 pr-32">
             <span id="revealStatusTag" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border-2 border-[#111827] bg-emerald-100 text-[#059669]">Vyhodnocení</span>
-            <h2 id="revealHeadline" class="font-display font-bold text-2xl sm:text-3xl pt-1">Odhad uložen!</h2>
+            <h2 id="revealHeadline" class="font-display font-bold text-2xl sm:text-3xl pt-1">Vyhodnocuji…</h2>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="rounded-xl border-2 border-[#111827] bg-gray-50 p-4">
               <div class="text-xs font-bold uppercase text-gray-500">Tvůj odhad</div>
               <div id="revGuess" class="font-display font-bold text-xl sm:text-2xl mt-1">—</div>
             </div>
-            <div class="rounded-xl border-2 border-[#111827] bg-amber-50 p-4">
-              <div class="text-xs font-bold uppercase text-[#D97706]">Nápověda</div>
-              <div id="revHintStatus" class="font-display font-bold text-xl sm:text-2xl mt-1">—</div>
+            <div class="rounded-xl border-2 border-[#111827] bg-emerald-50 p-4">
+              <div class="text-xs font-bold uppercase text-[#059669]">Správná odpověď</div>
+              <div id="revActual" class="font-display font-bold text-xl sm:text-2xl text-[#047857] mt-1">—</div>
+            </div>
+            <div class="rounded-xl border-2 border-[#111827] bg-blue-50 p-4">
+              <div class="text-xs font-bold uppercase text-[#2563EB]">Body (max 1 000)</div>
+              <div class="font-display font-bold text-xl sm:text-2xl text-[#1D4ED8] mt-1"><span id="revPoints">0</span> / 1 000</div>
+              <div id="revDiff" class="text-[11px] font-semibold text-gray-600 mt-0.5"></div>
             </div>
           </div>
           <div class="rounded-xl border-2 border-[#111827] bg-white p-4 text-sm text-gray-700">
-            Správné odpovědi, body i vysvětlení se odhalí po dokončení všech 3 otázek.
+            <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Vysvětlení</div>
+            <p id="revExplanation"></p>
           </div>
           <div class="flex justify-end">
             <button id="nextQuestionBtn" type="button" class="neo-btn neo-btn-blue px-6 py-2.5 text-sm sm:text-base"><span id="nextQuestionBtnText">Další otázka</span> →</button>
@@ -605,26 +611,70 @@
         startTimer(); setTimeout(() => input.focus(), 60);
       }
 
-      function lockAnswer(guessVal, timedOut) {
+      async function lockAnswer(guessVal, timedOut) {
         if (state.locked) return;
         state.locked = true; stopTimer(); closeCalcModal(); closeHintModal();
         const q = state.currentSet.questions[state.qIdx];
         const pen = !timedOut && state.hintUsed;
-        state.results.push({
-          text: q.text,
-          unit: q.unit,
-          guess: timedOut ? 0 : guessVal,
-          timedOut,
-          hintUsed: pen
-        });
+
         document.getElementById('questionPane').classList.add('hidden');
         document.getElementById('revealPane').classList.remove('hidden');
         document.getElementById('hintBtn').classList.add('hidden');
-        document.getElementById('revealStatusTag').textContent = timedOut ? 'Čas vypršel' : 'Uloženo';
-        document.getElementById('revealHeadline').textContent = timedOut ? 'Čas vypršel!' : 'Odhad uložen!';
         document.getElementById('revGuess').textContent = timedOut ? '—' : (formatNum(guessVal) + ' ' + q.unit);
-        document.getElementById('revHintStatus').textContent = pen ? 'Použita (-50 b.)' : 'Nepoužita';
-        document.getElementById('nextQuestionBtnText').textContent = state.qIdx < 2 ? 'Další otázka' : 'Vyhodnotit výzvu';
+        document.getElementById('revActual').textContent = 'Načítám…';
+        document.getElementById('revPoints').textContent = '…';
+        document.getElementById('revDiff').textContent = '';
+        document.getElementById('revExplanation').textContent = 'Vyhodnocuji odpověď…';
+        document.getElementById('nextQuestionBtnText').textContent = state.qIdx < 2 ? 'Další otázka' : 'Zobrazit celkový výsledek';
+
+        try {
+          const rows = await rpcCall('check_single_question', {
+            p_date_iso: state.dateIso,
+            p_slot: q.slot,
+            p_guess: timedOut ? null : guessVal,
+            p_hint_used: pen,
+            p_timed_out: timedOut
+          });
+          const res = Array.isArray(rows) ? rows[0] : rows;
+          const pts = Number(res?.points) || 0;
+          const emoji = pointsEmoji(pts);
+          const verdict = timedOut
+            ? 'Vypršel čas!'
+            : (pts >= 900 ? (pts === 1000 ? 'Dokonalý zásah!' : 'Výborný odhad!') : (pts >= 650 ? 'Velmi slušné!' : (pts >= 350 ? 'Trochu ulétlo' : 'Dost vedle')));
+
+          document.getElementById('revealStatusTag').textContent = timedOut ? 'Čas vypršel' : (res?.diff_text || '');
+          document.getElementById('revealHeadline').textContent = emoji + ' ' + verdict;
+          document.getElementById('revActual').textContent = formatNum(Number(res?.correct_answer)) + ' ' + (res?.unit || q.unit);
+          document.getElementById('revPoints').textContent = pts.toLocaleString('cs-CZ');
+          document.getElementById('revDiff').textContent = pen ? (res?.diff_text + ' (po -50 b.)') : (res?.diff_text || '');
+          document.getElementById('revExplanation').textContent = res?.explanation || '';
+
+          state.results.push({
+            text: q.text,
+            unit: q.unit,
+            guess: timedOut ? null : guessVal,
+            actual: Number(res?.correct_answer) || 0,
+            explanation: res?.explanation || '',
+            points: pts,
+            emoji,
+            timedOut,
+            hintUsed: pen
+          });
+        } catch {
+          document.getElementById('revExplanation').textContent = 'Nepodařilo se načíst vyhodnocení ze serveru.';
+          state.results.push({
+            text: q.text,
+            unit: q.unit,
+            guess: timedOut ? null : guessVal,
+            actual: 0,
+            explanation: '',
+            points: 0,
+            emoji: '🟥',
+            timedOut,
+            hintUsed: pen
+          });
+          showToast('Nepodařilo se vyhodnotit otázku.');
+        }
       }
 
       async function advanceGame() {
@@ -635,7 +685,7 @@
         btn.disabled = true;
 
         const player = getOrCreatePlayer();
-        const guesses = state.results.map(r => r.timedOut ? 0 : Number(r.guess) || 0);
+        const guesses = state.results.map(r => r.timedOut ? null : Number(r.guess));
         const hintsUsed = state.results.map(r => Boolean(r.hintUsed));
 
         try {
@@ -876,7 +926,7 @@
       document.getElementById('guessForm').addEventListener('submit', e => {
         e.preventDefault(); if (state.locked) return;
         const val = parseNum(document.getElementById('guessInput').value);
-        if (isNaN(val) || val <= 0) { document.getElementById('guessError').classList.remove('hidden'); return; }
+        if (isNaN(val)) { document.getElementById('guessError').classList.remove('hidden'); return; }
         lockAnswer(val, false);
       });
       document.getElementById('hintBtn').addEventListener('click', openHintModal);
@@ -890,7 +940,7 @@
       document.getElementById('closeCalcBtn').addEventListener('click', closeCalcModal);
       document.querySelectorAll('[data-calc]').forEach(btn => btn.addEventListener('click', () => handleCalcKey(btn.getAttribute('data-calc'))));
       document.getElementById('insertCalcBtn').addEventListener('click', () => {
-        const n = parseFloat(calcVal); if (!isNaN(n) && n > 0) { document.getElementById('guessInput').value = formatNum(n); closeCalcModal(); }
+        const n = parseFloat(calcVal); if (!isNaN(n)) { document.getElementById('guessInput').value = formatNum(n); closeCalcModal(); }
       });
       document.getElementById('shareResultBtn').addEventListener('click', e => {
         navigator.clipboard?.writeText(e.currentTarget.dataset.share || '');
