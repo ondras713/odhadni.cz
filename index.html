@@ -42,6 +42,15 @@
     .calc-key-op { background: #EFF6FF; color: #1D4ED8; }
     .calc-key-clear { background: #FEE2E2; color: #B91C1C; }
     .calc-key-eq { background: var(--emerald); color: #FFF; }
+    @keyframes popIn { 0% { opacity: 0; transform: translateY(6px) scale(.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes barGrow { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+    @keyframes markerDrop { 0% { opacity: 0; transform: translateY(-10px); } 65% { opacity: 1; transform: translateY(2px); } 100% { opacity: 1; transform: translateY(0); } }
+    .anim-pop { animation: popIn .28s cubic-bezier(.22,1,.36,1) both; }
+    .chart-bar { transform-box: fill-box; transform-origin: bottom; animation: barGrow .55s cubic-bezier(.22,1,.36,1) both; }
+    .chart-marker { animation: markerDrop .45s cubic-bezier(.22,1,.36,1) .18s both; }
+    .neo-card-sm { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
+    .neo-card-sm:hover { transform: translate(-1px, -2px); box-shadow: 4px 5px 0px #111827; }
+    .leader-row { animation: popIn .28s cubic-bezier(.22,1,.36,1) both; }
   </style>
 </head>
 <body class="px-4 py-6 sm:py-10">
@@ -221,15 +230,12 @@
           <div class="flex justify-between text-xs font-bold">
             <span>Porovnání skóre s ostatními hráči (0–3 000 b.)</span>
           </div>
-          <svg id="resultsChart" viewBox="0 0 600 185" class="w-full h-auto block"></svg>
+          <svg id="resultsChart" viewBox="0 0 600 205" class="w-full h-auto block overflow-visible"></svg>
         </div>
 
         <div class="rounded-xl border-2 border-[#111827] bg-white p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">Živá nástěnka • Top 3 hráči dne</h3>
-              <p id="liveStatusText" class="text-xs text-gray-500">Čekám na data ze Supabase…</p>
-            </div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">Nástěnka • Top 3 hráči dne</h3>
             <button id="refreshLeaderboardBtn" type="button" class="neo-btn neo-btn-white px-3 py-1 text-xs">↻ Obnovit</button>
           </div>
           <div id="top3LeaderboardList" class="space-y-2"></div>
@@ -809,15 +815,41 @@
         return { count, rank, percentile, bins, maxBin: Math.max(1, ...bins), top3: rows.slice(0, 3) };
       }
       function paintChartFromBins(bins, maxBin, recTotal) {
-        const svg = document.getElementById('resultsChart'), W = 600, H = 185, padL = 16, padR = 16, padT = 38, padB = 30, cw = W - padL - padR, ch = H - padT - padB;
+        const svg = document.getElementById('resultsChart'), W = 600, H = 205, padL = 16, padR = 16, padT = 56, padB = 28, cw = W - padL - padR, ch = H - padT - padB;
         const n = bins.length, gap = 6, bw = (cw - gap * (n - 1)) / n;
-        let out = '<line x1="16" y1="' + (padT + ch) + '" x2="584" y2="' + (padT + ch) + '" stroke="#111827" stroke-width="2" />';
+        const baseY = padT + ch;
+        let out = '<line x1="16" y1="' + baseY + '" x2="584" y2="' + baseY + '" stroke="#111827" stroke-width="2" />';
+        let myX = null, myTopY = baseY;
+
         bins.forEach((v, i) => {
-          const bh = v > 0 ? Math.max(8, (v / maxBin) * ch) : 3;
-          const x = padL + i * (bw + gap), y = padT + ch - bh;
+          const bh = v > 0 ? Math.max(10, (v / maxBin) * ch) : 4;
+          const x = padL + i * (bw + gap), y = baseY - bh;
           const isMine = recTotal >= i * 200 && recTotal < (i + 1) * 200;
-          out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="5" fill="' + (isMine ? '#059669' : (v > 0 ? '#93C5FD' : '#E5E7EB')) + '" stroke="#111827" stroke-width="1.5" />';
+          const delay = (i * 0.025).toFixed(3);
+          const fill = isMine ? '#059669' : (v > 0 ? '#D1D5DB' : '#F3F4F6');
+          out += '<rect class="chart-bar" style="animation-delay:' + delay + 's" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="6" fill="' + fill + '" stroke="#111827" stroke-width="1.5" />';
+          if (isMine) {
+            myX = x + bw / 2;
+            myTopY = y;
+          }
         });
+
+        const clampedScore = Math.max(0, Math.min(3000, Number(recTotal) || 0));
+        const markerX = myX !== null ? myX : (padL + (clampedScore / 3000) * cw);
+        const pillW = 46, pillH = 24;
+        const pillX = Math.max(padL, Math.min(W - padR - pillW, markerX - pillW / 2));
+        const lineTop = 34;
+        const pillY = lineTop - pillH + 2;
+
+        out += '<g class="chart-marker">' +
+          '<line x1="' + markerX.toFixed(1) + '" y1="' + lineTop + '" x2="' + markerX.toFixed(1) + '" y2="' + baseY + '" stroke="#111827" stroke-width="3" stroke-linecap="round" />' +
+          '<rect x="' + pillX.toFixed(1) + '" y="' + pillY.toFixed(1) + '" width="' + pillW + '" height="' + pillH + '" rx="8" fill="#111827" />' +
+          '<text x="' + (pillX + pillW / 2).toFixed(1) + '" y="' + (pillY + 16).toFixed(1) + '" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.06em">TY</text>' +
+        '</g>';
+
+        out += '<text x="16" y="' + (H - 6) + '" fill="#6B7280" font-size="11" font-weight="700">0</text>';
+        out += '<text x="300" y="' + (H - 6) + '" text-anchor="middle" fill="#6B7280" font-size="11" font-weight="700">1 500 b.</text>';
+        out += '<text x="584" y="' + (H - 6) + '" text-anchor="end" fill="#6B7280" font-size="11" font-weight="700">3 000 b.</text>';
         svg.innerHTML = out;
       }
       function escapeHtml(s) {
@@ -825,7 +857,6 @@
       }
       function renderTop3UI(comp, mePlayerId) {
         const list = document.getElementById('top3LeaderboardList');
-        document.getElementById('liveStatusText').textContent = 'Živá data';
         if (!comp.top3.length) {
           list.innerHTML = '<div class="text-xs text-gray-500">Zatím žádné výsledky.</div>';
           return;
@@ -833,7 +864,8 @@
         const medals = ['🥇', '🥈', '🥉'];
         list.innerHTML = comp.top3.map((row, idx) => {
           const isMe = row.player_id === mePlayerId;
-          return '<div class="rounded-xl border-2 border-[#111827] px-3.5 py-2.5 flex items-center justify-between gap-3 ' + (isMe ? 'bg-emerald-50' : 'bg-gray-50') + '">' +
+          const delay = (idx * 0.06).toFixed(2);
+          return '<div style="animation-delay:' + delay + 's" class="leader-row rounded-xl border-2 border-[#111827] px-3.5 py-2.5 flex items-center justify-between gap-3 ' + (isMe ? 'bg-emerald-50' : 'bg-gray-50') + '">' +
             '<div class="font-bold text-sm">' + (medals[idx] || ('#' + (idx + 1))) + ' ' + escapeHtml(row.player_name || 'Anonym') + (isMe ? ' <span class="text-xs text-[#059669]">(ty)</span>' : '') + '</div>' +
             '<div class="font-display font-bold text-sm text-[#059669]">' + Number(row.total).toLocaleString('cs-CZ') + ' b.</div>' +
           '</div>';
@@ -863,7 +895,8 @@
         const list = document.getElementById('resQuestionsList'); list.innerHTML = '';
         (rec.results || []).forEach((r, i) => {
           const row = document.createElement('div');
-          row.className = 'rounded-xl border-2 border-[#111827] bg-white p-3.5 space-y-1';
+          row.className = 'anim-pop rounded-xl border-2 border-[#111827] bg-white p-3.5 space-y-1';
+          row.style.animationDelay = (i * 0.07).toFixed(2) + 's';
           row.innerHTML =
             '<div class="flex items-center justify-between gap-3">' +
               '<div class="min-w-0 flex-1">' +
