@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Odhadni.cz — Denní odhadovací hra</title>
+  <title>denniodhad.cz — Denní odhadovací hra</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -60,9 +60,9 @@
     <section id="landingScreen" class="screen-enter space-y-6">
       <header class="neo-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-[#059669] border-2 border-[#111827] flex items-center justify-center text-white font-display font-bold text-lg shadow-[2px_2px_0px_#111827]">O</div>
+          <div class="w-10 h-10 rounded-xl bg-[#059669] border-2 border-[#111827] flex items-center justify-center text-white font-display font-bold text-lg shadow-[2px_2px_0px_#111827]">D</div>
           <div>
-            <div class="font-display font-bold text-xl leading-tight">Odhadni<span class="text-[#059669]">.cz</span></div>
+            <div class="font-display font-bold text-xl leading-tight">denníodhad<span class="text-[#059669]">.cz</span></div>
             <div class="text-xs font-medium text-gray-500">Denní česká odhadovací výzva</div>
           </div>
         </div>
@@ -333,8 +333,8 @@
       const TZ = 'Europe/Prague';
       const QUESTION_LIMIT_SEC = 120;
       const ARCHIVE_START_ISO = '2026-11-09';
-      const STORAGE_KEY = 'odhadni_cz_v11';
-      const PLAYER_STORAGE_KEY = 'odhadni_cz_player_v1';
+      const STORAGE_KEY = 'denniodhad_cz_v11';
+      const PLAYER_STORAGE_KEY = 'denniodhad_cz_player_v1';
 
       const SUPABASE_CONFIG = {
         url: 'https://unhjshjiygdlstooltyq.supabase.co',
@@ -908,7 +908,7 @@
             (r.explanation ? '<div class="text-xs text-gray-500 pt-1">' + escapeHtml(r.explanation) + '</div>' : '');
           list.appendChild(row);
         });
-        document.getElementById('shareResultBtn').dataset.share = 'Odhadni.cz #' + rec.day + ' (' + rec.theme + ')\n' + (rec.results || []).map(r => r.emoji || '🟩').join('') + ' ' + rec.total + ' / 3 000 b.\nodhadni.cz';
+        document.getElementById('shareResultBtn').dataset.share = 'DenníOdhad.cz #' + rec.day + ' (' + rec.theme + ')\n' + (rec.results || []).map(r => r.emoji || '🟩').join('') + ' ' + rec.total + ' / 3 000 b.\ndenniodhad.cz';
 
         const me = getOrCreatePlayer();
         const fallbackBins = new Array(15).fill(0);
