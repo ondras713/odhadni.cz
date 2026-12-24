@@ -4,10 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DenníOdhad.cz — Denní odhadovací hra</title>
+
+  <!-- SEO a Google metadata -->
+  <meta name="description" content="DenníOdhad.cz — česká denní odhadovací hra zdarma. Každý den nové téma, 3 číselné otázky, bodování do 3 000 b., žebříček a archiv předchozích výzev." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#059669" />
+  <link rel="canonical" href="https://denniodhad.cz/" />
+
+  <!-- Ikony / Favicony -->
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+  <!-- Open Graph náhledy -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="cs_CZ" />
+  <meta property="og:site_name" content="DenníOdhad.cz" />
+  <meta property="og:title" content="DenníOdhad.cz — Denní odhadovací hra" />
+  <meta property="og:description" content="Trefíš číslo dřív, než vyprší čas? Každý den nové téma, 3 odhadovací otázky a žebříček hráčů." />
+  <meta property="og:url" content="https://denniodhad.cz/" />
+
+  <!-- Strukturovaná data pro Google (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "DenníOdhad.cz",
+    "alternateName": "Denní odhad",
+    "url": "https://denniodhad.cz/",
+    "inLanguage": "cs",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web",
+    "description": "Česká denní odhadovací hra. Každý den nové téma a 3 odhadovací otázky ze života, vědy i kuriozit s časovým limitem a archivem předchozích dnů.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "CZK"
+    }
+  }
+  </script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -166,6 +203,16 @@
           <button id="viewAllThemesBtn" type="button" class="text-xs font-bold text-[#2563EB] hover:underline">Zobrazit celý archiv →</button>
         </div>
         <div id="recentThemesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
+      </div>
+
+      <div class="neo-card p-5 text-xs sm:text-sm text-gray-600 space-y-2 leading-relaxed">
+        <h2 class="font-display font-bold text-sm text-[#111827]">Jak funguje DenníOdhad.cz?</h2>
+        <p>
+          V každé denní výzvě dostaneš <strong>3 odhadovací otázky</strong> a na každou máš 2 minuty. Můžeš využít vestavěnou kalkulačku i nápovědu (-50 bodů). Za každou otázku získáš až 1 000 bodů, celkem tedy až <strong>3 000 bodů</strong> za den.
+        </p>
+        <p>
+          Po dokončení uvidíš porovnání s ostatními hráči, denní žebříček Top 3 i archiv předchozích dnů — vše zdarma a bez registrace.
+        </p>
       </div>
     </section>
 
