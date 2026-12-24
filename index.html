@@ -64,22 +64,34 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 1;
+      z-index: 20;
       overflow: hidden;
     }
     .snowflake {
       position: absolute;
-      top: -24px;
-      color: #FFFFFF;
-      text-shadow: 0 0 0 1.5px #111827, 0 2px 4px rgba(17, 24, 39, 0.14);
-      opacity: 0.85;
+      top: -32px;
+      color: #38BDF8;
+      -webkit-text-stroke: 0.6px rgba(3, 105, 161, 0.55);
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.55), 0 2px 4px rgba(15, 23, 42, 0.14);
+      opacity: 0.78;
       user-select: none;
+      will-change: transform;
       animation: snowFall linear infinite;
+    }
+    .snowflake--deep {
+      color: #0284C7;
+      opacity: 0.68;
+    }
+    .snowflake--soft {
+      color: #7DD3FC;
+      opacity: 0.85;
     }
     @keyframes snowFall {
       0% { transform: translate3d(0, -10vh, 0) rotate(0deg); }
-      50% { transform: translate3d(16px, 50vh, 0) rotate(180deg); }
-      100% { transform: translate3d(-12px, 110vh, 0) rotate(360deg); }
+      25% { transform: translate3d(18px, 22vh, 0) rotate(90deg); }
+      50% { transform: translate3d(-14px, 54vh, 0) rotate(180deg); }
+      75% { transform: translate3d(16px, 84vh, 0) rotate(270deg); }
+      100% { transform: translate3d(-10px, 112vh, 0) rotate(360deg); }
     }
     @media (prefers-reduced-motion: reduce) {
       .snowflake { animation: none; display: none; }
@@ -390,15 +402,16 @@
 
       const snowLayer = document.getElementById('snowLayer');
       if (snowLayer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const flakes = ['❄', '❅', '✦', '•'];
-        for (let i = 0; i < 24; i++) {
+        const flakes = ['❄', '❅', '❆', '✦', '•'];
+        const variants = ['', 'snowflake--deep', 'snowflake--soft'];
+        for (let i = 0; i < 36; i++) {
           const el = document.createElement('span');
-          el.className = 'snowflake';
+          el.className = 'snowflake ' + variants[i % variants.length];
           el.textContent = flakes[i % flakes.length];
-          el.style.left = ((i * 4.3 + (i % 3) * 1.9) % 100) + '%';
-          el.style.fontSize = (11 + (i % 4) * 4) + 'px';
-          el.style.animationDuration = (9 + (i % 6) * 2.4) + 's';
-          el.style.animationDelay = (-((i * 1.7) % 12)) + 's';
+          el.style.left = ((i * 2.85 + (i % 5) * 1.7) % 100) + '%';
+          el.style.fontSize = (14 + (i % 4) * 5) + 'px';
+          el.style.animationDuration = (8 + (i % 6) * 2.1) + 's';
+          el.style.animationDelay = (-((i * 1.35) % 14)) + 's';
           snowLayer.appendChild(el);
         }
       }
