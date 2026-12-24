@@ -13,16 +13,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg-page: #F6F7F9; --ink: #111827; --emerald: #059669; --royal: #2563EB; --danger: #DC2626; --amber: #D97706; }
+    :root { --bg-page: #F6F7F9; --ink: #111827; --emerald: #059669; --royal: #2563EB; --danger: #DC2626; --amber: #D97706; --xmas-red: #B91C1C; --xmas-gold: #F59E0B; }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; background-color: var(--bg-page);
-      background-image: radial-gradient(#CBD5E1 1.15px, transparent 1.15px);
-      background-size: 20px 20px; color: var(--ink);
+      background-image:
+        radial-gradient(rgba(185, 28, 28, 0.08) 1px, transparent 1px),
+        radial-gradient(#CBD5E1 1.15px, transparent 1.15px);
+      background-size: 40px 40px, 20px 20px;
+      background-position: 0 0, 10px 10px;
+      color: var(--ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
     }
     .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
-    .neo-card { background: #FFF; border: 2px solid #111827; border-radius: 16px; box-shadow: 4px 4px 0px #111827; }
+    .neo-card {
+      position: relative;
+      background: #FFF; border: 2px solid #111827; border-radius: 16px; box-shadow: 4px 4px 0px #111827;
+    }
     .neo-card-sm { background: #FFF; border: 2px solid #111827; border-radius: 12px; box-shadow: 3px 3px 0px #111827; }
     .neo-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
@@ -40,6 +48,42 @@
       padding: .85rem 1rem; font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; outline: none;
     }
     .neo-input:focus { background: #FFF; box-shadow: 0 0 0 3px rgba(5,150,105,.22); border-color: var(--emerald); }
+    .xmas-garland {
+      height: 8px;
+      border-radius: 999px;
+      border: 2px solid #111827;
+      background: repeating-linear-gradient(
+        90deg,
+        #059669 0 18px,
+        #FEF3C7 18px 24px,
+        #B91C1C 24px 42px,
+        #FEF3C7 42px 48px
+      );
+    }
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -24px;
+      color: #FFFFFF;
+      text-shadow: 0 0 0 1.5px #111827, 0 2px 4px rgba(17, 24, 39, 0.14);
+      opacity: 0.85;
+      user-select: none;
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+      50% { transform: translate3d(16px, 50vh, 0) rotate(180deg); }
+      100% { transform: translate3d(-12px, 110vh, 0) rotate(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake { animation: none; display: none; }
+    }
     @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .screen-enter { animation: slideIn .22s ease-out; }
     .calc-key { height: 44px; border: 2px solid #111827; border-radius: 10px; background: #F9FAFB; font-family: 'Space Grotesk', sans-serif; font-weight: 700; cursor: pointer; }
@@ -58,7 +102,8 @@
   </style>
 </head>
 <body class="px-4 py-6 sm:py-10">
-  <div class="w-full max-w-4xl mx-auto">
+  <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
+  <div class="w-full max-w-4xl mx-auto relative z-10">
 
     <!-- 1. ÚVOD -->
     <section id="landingScreen" class="screen-enter space-y-6">
@@ -68,10 +113,13 @@
             src="/logo.svg"
             alt=""
             aria-hidden="true"
-            class="w-10 h-10 rounded-xl border-2 border-[#111827] shadow-[2px_2px_0px_#111827] object-cover"
+            class="w-10 h-10 rounded-xl object-cover"
           />
           <div>
-            <div class="font-display font-bold text-xl leading-tight">DenníOdhad<span class="text-[#059669]">.cz</span></div>
+            <div class="font-display font-bold text-xl leading-tight flex items-center gap-2">
+              <span>DenníOdhad<span class="text-[#059669]">.cz</span></span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-[#B91C1C] border border-[#111827]">🎄 Vánoce</span>
+            </div>
             <div class="text-xs font-medium text-gray-500">Denní česká odhadovací výzva</div>
           </div>
         </div>
@@ -85,8 +133,9 @@
       </header>
 
       <div class="neo-card p-6 sm:p-10 text-center space-y-5">
+        <div class="xmas-garland max-w-md mx-auto"></div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border-2 border-[#111827] text-xs font-bold text-[#059669]">
-          <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+          <span class="w-2 h-2 rounded-full bg-[#B91C1C]"></span>
           <span id="heroEditionText">Dnešní výzva</span>
         </div>
         <h1 class="font-display font-bold text-3xl sm:text-5xl tracking-tight leading-[1.1] max-w-2xl mx-auto">Trefíš číslo dřív, než vyprší čas?</h1>
@@ -101,7 +150,7 @@
 
       <div class="neo-card p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="font-display font-bold text-base text-[#111827]">Nedávná témata v archivu</h2>
+          <h2 class="font-display font-bold text-base text-[#111827]">❄️ Nedávná témata v archivu</h2>
           <button id="viewAllThemesBtn" type="button" class="text-xs font-bold text-[#2563EB] hover:underline">Zobrazit celý archiv →</button>
         </div>
         <div id="recentThemesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
@@ -338,6 +387,21 @@
   <script>
     (function () {
       'use strict';
+
+      const snowLayer = document.getElementById('snowLayer');
+      if (snowLayer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const flakes = ['❄', '❅', '✦', '•'];
+        for (let i = 0; i < 24; i++) {
+          const el = document.createElement('span');
+          el.className = 'snowflake';
+          el.textContent = flakes[i % flakes.length];
+          el.style.left = ((i * 4.3 + (i % 3) * 1.9) % 100) + '%';
+          el.style.fontSize = (11 + (i % 4) * 4) + 'px';
+          el.style.animationDuration = (9 + (i % 6) * 2.4) + 's';
+          el.style.animationDelay = (-((i * 1.7) % 12)) + 's';
+          snowLayer.appendChild(el);
+        }
+      }
 
       const TZ = 'Europe/Prague';
       const QUESTION_LIMIT_SEC = 120;
