@@ -115,14 +115,8 @@
       will-change: transform;
       animation: snowFall linear infinite;
     }
-    .snowflake--deep {
-      color: #0284C7;
-      opacity: 0.68;
-    }
-    .snowflake--soft {
-      color: #7DD3FC;
-      opacity: 0.85;
-    }
+    .snowflake--deep { color: #0284C7; opacity: 0.68; }
+    .snowflake--soft { color: #7DD3FC; opacity: 0.85; }
     @keyframes snowFall {
       0% { transform: translate3d(0, -10vh, 0) rotate(0deg); }
       25% { transform: translate3d(18px, 22vh, 0) rotate(90deg); }
@@ -150,7 +144,7 @@
     .leader-row { animation: popIn .28s cubic-bezier(.22,1,.36,1) both; }
   </style>
 </head>
-<body class="px-4 py-6 sm:py-10">
+<body class="px-4 py-6 sm:py-10 pb-24">
   <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
   <div class="w-full max-w-4xl mx-auto relative z-10">
 
@@ -158,12 +152,7 @@
     <section id="landingScreen" class="screen-enter space-y-6">
       <header class="neo-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <img
-            src="/logo.svg"
-            alt=""
-            aria-hidden="true"
-            class="w-10 h-10 rounded-xl object-cover"
-          />
+          <img src="/logo.svg" alt="" aria-hidden="true" class="w-10 h-10 rounded-xl object-cover" />
           <div>
             <div class="font-display font-bold text-xl leading-tight flex items-center gap-2">
               <span>DenníOdhad<span class="text-[#059669]">.cz</span></span>
@@ -214,6 +203,14 @@
           Po dokončení uvidíš porovnání s ostatními hráči, denní žebříček Top 3 i archiv předchozích dnů — vše zdarma a bez registrace.
         </p>
       </div>
+
+      <footer class="neo-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-600">
+        <span>© 2026 DenníOdhad.cz • Bez registrace</span>
+        <div class="flex flex-wrap items-center gap-4">
+          <button id="openPrivacyBtn" type="button" class="font-bold text-[#111827] hover:underline">Ochrana údajů &amp; cookies</button>
+          <button id="openCookiesSettingsBtn" type="button" class="font-bold text-[#2563EB] hover:underline">Nastavení úložiště</button>
+        </div>
+      </footer>
     </section>
 
     <!-- 2. ARCHIV -->
@@ -427,6 +424,7 @@
     </div>
   </div>
 
+  <!-- PŘEZDÍVKA MODAL -->
   <div id="nickModal" class="hidden fixed inset-0 z-50 bg-[#111827]/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="neo-card w-full max-w-md p-6 space-y-4 screen-enter">
       <div>
@@ -438,6 +436,34 @@
         <button id="cancelNickBtn" type="button" class="neo-btn neo-btn-white px-4 py-2 text-sm">Zrušit</button>
         <button id="saveNickBtn" type="button" class="neo-btn neo-btn-primary px-4 py-2 text-sm">Uložit</button>
       </div>
+    </div>
+  </div>
+
+  <!-- OCHRANA OSOBNÍCH ÚDAJŮ & COOKIES MODAL -->
+  <div id="privacyModal" class="hidden fixed inset-0 z-50 bg-[#111827]/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="neo-card w-full max-w-xl p-6 space-y-4 max-h-[82vh] overflow-y-auto screen-enter text-xs sm:text-sm text-gray-700 leading-relaxed">
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="font-display font-bold text-lg text-[#111827]">Ochrana osobních údajů &amp; úložiště (cookies)</h3>
+        <button id="closePrivacyBtn" type="button" class="text-sm font-bold text-gray-500 px-2 py-0.5">✕</button>
+      </div>
+      <p><strong>Správce webu:</strong> [Ondřej Vláčil], kontakt: [ondravlacil@seznam.cz], web: https://denniodhad.cz/.</p>
+      <p><strong>Jaké údaje se zpracovávají:</strong> Hra nevyžaduje registraci. V prohlížeči se ukládají herní data (série, odehrané dny, náhodné ID hráče a zvolená přezdívka). Při odeslání skóre se do databáze Supabase ukládá přezdívka, skóre a datum výzvy pro zobrazení žebříčku. Síťová infrastruktura (hosting / databáze) může technicky zpracovávat IP adresy v logu z důvodu bezpečnosti.</p>
+      <p><strong>Cookies a localStorage:</strong> Web nepoužívá reklamní cookies. Využívá místní úložiště prohlížeče (<code>localStorage</code>) pro uložení postupu a nastavení.</p>
+      <p><strong>Práva subjektů údajů:</strong> Můžeš požádat o výmaz svého výsledku z žebříčku na výše uvedeném e-mailu nebo smazat lokální data přímo tlačítkem níže.</p>
+      <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-gray-100">
+        <button id="clearLocalStorageBtn" type="button" class="neo-btn neo-btn-white px-3.5 py-2 text-xs text-[#DC2626]">Smazat lokální data hry</button>
+        <button id="closePrivacyBtn2" type="button" class="neo-btn neo-btn-primary px-4 py-2 text-xs">Zavřít</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIŠTA O COOKIES / ÚLOŽIŠTI -->
+  <div id="cookieBanner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl">
+    <div class="neo-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <p class="text-gray-700 flex-1 min-w-[220px]">
+        Pro chod hry a žebříček používáme místní úložiště (<code>localStorage</code>), nikoli reklamní cookies. Podrobnosti v <button id="bannerPrivacyLink" type="button" class="font-bold text-[#2563EB] underline">zásadách ochrany údajů</button>.
+      </p>
+      <button id="acceptCookieBannerBtn" type="button" class="neo-btn neo-btn-primary px-4 py-1.5 text-xs shrink-0">Rozumím</button>
     </div>
   </div>
 
@@ -468,6 +494,7 @@
       const ARCHIVE_START_ISO = '2026-11-09';
       const STORAGE_KEY = 'denniodhad_cz_v11';
       const PLAYER_STORAGE_KEY = 'denniodhad_cz_player_v1';
+      const CONSENT_KEY = 'denniodhad_cz_notice_v1';
 
       const SUPABASE_CONFIG = {
         url: 'https://unhjshjiygdlstooltyq.supabase.co',
@@ -583,7 +610,7 @@
       const state = { currentSet: null, dateIso: '', qIdx: 0, results: [], timeLeft: QUESTION_LIMIT_SEC, timerId: null, locked: false, hintUsed: false, submitting: false };
 
       function showScreen(name) {
-        stopTimer(); closeCalcModal(); closeHintModal(); closeNickModal(); if (name !== 'results') stopLiveUpdates();
+        stopTimer(); closeCalcModal(); closeHintModal(); closeNickModal(); closePrivacyModal(); if (name !== 'results') stopLiveUpdates();
         Object.keys(screens).forEach(k => screens[k].classList.toggle('hidden', k !== name));
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -952,7 +979,7 @@
         const n = bins.length, gap = 6, bw = (cw - gap * (n - 1)) / n;
         const baseY = padT + ch;
         let out = '<line x1="16" y1="' + baseY + '" x2="584" y2="' + baseY + '" stroke="#111827" stroke-width="2" />';
-        let myX = null, myTopY = baseY;
+        let myX = null;
 
         bins.forEach((v, i) => {
           const bh = v > 0 ? Math.max(10, (v / maxBin) * ch) : 4;
@@ -961,10 +988,7 @@
           const delay = (i * 0.025).toFixed(3);
           const fill = isMine ? '#059669' : (v > 0 ? '#D1D5DB' : '#F3F4F6');
           out += '<rect class="chart-bar" style="animation-delay:' + delay + 's" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="6" fill="' + fill + '" stroke="#111827" stroke-width="1.5" />';
-          if (isMine) {
-            myX = x + bw / 2;
-            myTopY = y;
-          }
+          if (isMine) myX = x + bw / 2;
         });
 
         const clampedScore = Math.max(0, Math.min(3000, Number(recTotal) || 0));
@@ -1081,6 +1105,38 @@
       function openHintModal() { if (!state.locked && !state.hintUsed) hintModal.classList.remove('hidden'); }
       function closeHintModal() { hintModal.classList.add('hidden'); }
 
+      const privacyModal = document.getElementById('privacyModal');
+      const cookieBanner = document.getElementById('cookieBanner');
+      function openPrivacyModal() { privacyModal.classList.remove('hidden'); }
+      function closePrivacyModal() { privacyModal.classList.add('hidden'); }
+      function initCookieBanner() {
+        try {
+          if (!localStorage.getItem(CONSENT_KEY)) cookieBanner.classList.remove('hidden');
+        } catch {}
+      }
+
+      document.getElementById('openPrivacyBtn')?.addEventListener('click', openPrivacyModal);
+      document.getElementById('openCookiesSettingsBtn')?.addEventListener('click', openPrivacyModal);
+      document.getElementById('bannerPrivacyLink')?.addEventListener('click', openPrivacyModal);
+      document.getElementById('closePrivacyBtn')?.addEventListener('click', closePrivacyModal);
+      document.getElementById('closePrivacyBtn2')?.addEventListener('click', closePrivacyModal);
+      document.getElementById('acceptCookieBannerBtn')?.addEventListener('click', () => {
+        try { localStorage.setItem(CONSENT_KEY, '1'); } catch {}
+        cookieBanner.classList.add('hidden');
+      });
+      document.getElementById('clearLocalStorageBtn')?.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(PLAYER_STORAGE_KEY);
+          localStorage.removeItem(CONSENT_KEY);
+        } catch {}
+        syncPlayerLabel();
+        refreshLanding();
+        closePrivacyModal();
+        cookieBanner.classList.remove('hidden');
+        showToast('Lokální data byla smazána.');
+      });
+
       document.getElementById('playTodayBtn').addEventListener('click', () => startDay(getPragueIso()));
       document.getElementById('headerArchiveBtn').addEventListener('click', renderArchive);
       document.getElementById('openArchiveBtn').addEventListener('click', renderArchive);
@@ -1136,6 +1192,7 @@
       });
 
       syncPlayerLabel();
+      initCookieBanner();
       refreshLanding();
       showScreen('landing');
     })();
