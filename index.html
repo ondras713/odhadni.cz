@@ -165,7 +165,7 @@
           <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border-2 border-[#111827] text-xs font-bold">
             <span>🔥</span><span id="landingStreakText">Série: 0 dní</span>
           </div>
-          <button id="nicknameBtn" type="button" class="neo-btn neo-btn-white px-3.5 py-1.5 text-xs">👤 <span id="playerNameLabel">Anonym</span></button>
+          <button id="nicknameBtn" type="button" class="neo-btn neo-btn-white px-3.5 py-1.5 text-xs">👤 <span id="playerNameLabel">SwiftFox_00</span></button>
           <button id="headerArchiveBtn" type="button" class="neo-btn neo-btn-white px-3.5 py-1.5 text-xs">Archiv</button>
         </div>
       </header>
@@ -428,9 +428,12 @@
     <div class="neo-card w-full max-w-md p-6 space-y-4 screen-enter">
       <div>
         <h3 class="font-display font-bold text-lg">Přezdívka pro žebříček</h3>
-        <p class="text-sm text-gray-600">Bez registrace a hesla. Ukáže se v Top 3 dne a při porovnání s přáteli.</p>
+        <p class="text-sm text-gray-600">Každý hráč má svou unikátní přezdívku. Můžeš si ji upravit, ale nesmí se shodovat s jiným hráčem.</p>
       </div>
-      <input id="nickInput" type="text" maxlength="20" placeholder="Např. Ondra nebo Klára" class="neo-input text-base" />
+      <div class="space-y-2">
+        <input id="nickInput" type="text" maxlength="24" placeholder="Např. SwiftFox_42" class="neo-input text-base" />
+        <p id="nickError" class="hidden text-xs font-bold text-[#DC2626]">Tuhle přezdívku už používá jiný hráč. Vyber si jinou.</p>
+      </div>
       <div class="flex justify-end gap-2.5">
         <button id="cancelNickBtn" type="button" class="neo-btn neo-btn-white px-4 py-2 text-sm">Zrušit</button>
         <button id="saveNickBtn" type="button" class="neo-btn neo-btn-primary px-4 py-2 text-sm">Uložit</button>
@@ -446,7 +449,7 @@
         <button id="closePrivacyBtn" type="button" class="text-sm font-bold text-gray-500 px-2 py-0.5">✕</button>
       </div>
       <p><strong>Správce webu:</strong> Ondřej Vláčil, kontakt: ondravlacil@seznam.cz, web: https://denniodhad.cz/.</p>
-      <p><strong>Jaké údaje se zpracovávají:</strong> Hra nevyžaduje registraci. V prohlížeči se ukládají herní data (série, odehrané dny, náhodné ID hráče a zvolená přezdívka). Při odeslání skóre se do databáze Supabase ukládá přezdívka, skóre a datum výzvy pro zobrazení žebříčku. Síťová infrastruktura (hosting / databáze) může technicky zpracovávat IP adresy v logu z důvodu bezpečnosti.</p>
+      <p><strong>Jaké údaje se zpracovávají:</strong> Hra nevyžaduje registraci. V prohlížeči se ukládají herní data (série, odehrané dny, náhodné ID hráče a automatická či zvolená přezdívka). Při odeslání skóre se do databáze Supabase ukládá přezdívka, skóre a datum výzvy pro zobrazení žebříčku. Síťová infrastruktura (hosting / databáze) může technicky zpracovávat IP adresy v logu z důvodu bezpečnosti.</p>
       <p><strong>Cookies a localStorage:</strong> Web nepoužívá reklamní cookies. Využívá místní úložiště prohlížeče (<code>localStorage</code>) pro uložení postupu a nastavení.</p>
       <p><strong>Práva subjektů údajů:</strong> Můžeš požádat o výmaz svého výsledku z žebříčku na výše uvedeném e-mailu nebo smazat lokální data přímo tlačítkem níže.</p>
       <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-gray-100">
@@ -495,6 +498,32 @@
       const PLAYER_STORAGE_KEY = 'denniodhad_cz_player_v1';
       const CONSENT_KEY = 'denniodhad_cz_notice_v1';
 
+      const NICK_ADJ = [
+        'Swift', 'Calm', 'Clever', 'Quiet', 'Bold', 'Sly', 'Sharp', 'Lucky', 'Witty', 'Brisk',
+        'Keen', 'Steady', 'Nimble', 'Jolly', 'Zesty', 'Crafty', 'Eager', 'Loyal', 'Frosty', 'Sunny',
+        'Turbo', 'Cosmic', 'Sneaky', 'Cozy', 'Mighty', 'Odd', 'Brave', 'Crisp', 'Chill', 'Fierce'
+      ];
+      const NICK_NOUNS = [
+        'Fox', 'Owl', 'Badger', 'Lynx', 'Otter', 'Hawk', 'Crow', 'Stag', 'Wolf', 'Hare',
+        'Bear', 'Moose', 'Falcon', 'Mole', 'Seal', 'Crane', 'Gecko', 'Hedgehog', 'Beaver', 'Ferret',
+        'Raven', 'Yak', 'Puma', 'Stoat', 'Robin', 'Viper', 'Elk', 'Newt', 'Finch', 'Ibex'
+      ];
+
+      function randomInt(max) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const buf = new Uint32Array(1);
+          window.crypto.getRandomValues(buf);
+          return buf[0] % max;
+        }
+        return Math.floor(Math.random() * max);
+      }
+      function generateAutoNickname() {
+        const adj = NICK_ADJ[randomInt(NICK_ADJ.length)];
+        const noun = NICK_NOUNS[randomInt(NICK_NOUNS.length)];
+        const num = String(randomInt(100)).padStart(2, '0');
+        return adj + noun + '_' + num;
+      }
+
       const SUPABASE_CONFIG = {
         url: 'https://unhjshjiygdlstooltyq.supabase.co',
         anonKey: 'sb_publishable_m2ob2L4FYswvu33_PVSzcQ_lgkq4FYA',
@@ -542,26 +571,45 @@
       }
       function saveData(data) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (err) {} }
 
-      function sanitizePlayerName(name) {
-        const cleaned = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 20);
-        return cleaned || 'Anonym';
+      function normalizeNick(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ').slice(0, 24);
       }
       function getOrCreatePlayer() {
         try {
           const raw = localStorage.getItem(PLAYER_STORAGE_KEY);
           if (raw) {
             const p = JSON.parse(raw);
-            if (p && p.id) return { id: String(p.id), name: sanitizePlayerName(p.name || 'Anonym') };
+            if (p && p.id) {
+              const cleaned = normalizeNick(p.name);
+              const hasExistingNick = Boolean(cleaned) && cleaned.toLowerCase() !== 'anonym';
+              const autoNick = p.autoNick || (hasExistingNick ? cleaned : generateAutoNickname());
+              const name = hasExistingNick ? cleaned : autoNick;
+              const custom = hasExistingNick ? Boolean(p.custom || cleaned !== autoNick) : false;
+              const player = { id: String(p.id), name, autoNick, custom, initialized: true };
+              if (p.name !== name || !p.autoNick || !p.initialized) {
+                try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (err) {}
+              }
+              return player;
+            }
           }
         } catch (err) {}
         const id = 'p_' + (crypto && crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10)));
-        const player = { id, name: 'Anonym' };
+        const autoNick = generateAutoNickname();
+        const player = { id, name: autoNick, autoNick, custom: false, initialized: false };
         try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (err) {}
         return player;
       }
-      function savePlayerName(name) {
+      function savePlayerName(name, opts) {
         const player = getOrCreatePlayer();
-        player.name = sanitizePlayerName(name);
+        const cleaned = normalizeNick(name);
+        if (!cleaned || cleaned.toLowerCase() === 'anonym') {
+          player.name = player.autoNick || generateAutoNickname();
+          player.custom = false;
+        } else {
+          player.name = cleaned;
+          player.custom = opts && opts.isAuto ? false : true;
+        }
+        player.initialized = true;
         try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (err) {}
         return player;
       }
@@ -579,6 +627,44 @@
         });
         if (!res.ok) throw new Error('rpc_' + fnName + '_' + res.status);
         return await res.json();
+      }
+
+      async function isNicknameAvailable(name, playerId) {
+        try {
+          const res = await rpcCall('is_player_name_available', {
+            p_name: name,
+            p_player_id: playerId
+          });
+          return res === true;
+        } catch {
+          return true;
+        }
+      }
+
+      async function ensurePlayerHasUniqueNickname() {
+        const player = getOrCreatePlayer();
+        if (player.initialized && player.custom && normalizeNick(player.name).toLowerCase() !== 'anonym') {
+          return player;
+        }
+        if (player.initialized && !player.custom && normalizeNick(player.name).toLowerCase() !== 'anonym') {
+          const ok = await isNicknameAvailable(player.name, player.id);
+          if (ok) return player;
+        }
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const candidate = generateAutoNickname();
+          const ok = await isNicknameAvailable(candidate, player.id);
+          if (ok) {
+            player.autoNick = candidate;
+            player.name = candidate;
+            player.custom = false;
+            player.initialized = true;
+            try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (err) {}
+            return player;
+          }
+        }
+        player.initialized = true;
+        try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (err) {}
+        return player;
       }
 
       async function fetchDailyQuestions(dateIso) {
@@ -1022,7 +1108,7 @@
           const isMe = row.player_id === mePlayerId;
           const delay = (idx * 0.06).toFixed(2);
           return '<div style="animation-delay:' + delay + 's" class="leader-row rounded-xl border-2 border-[#111827] px-3.5 py-2.5 flex items-center justify-between gap-3 ' + (isMe ? 'bg-emerald-50' : 'bg-gray-50') + '">' +
-            '<div class="font-bold text-sm">' + (medals[idx] || ('#' + (idx + 1))) + ' ' + escapeHtml(row.player_name || 'Anonym') + (isMe ? ' <span class="text-xs text-[#059669]">(ty)</span>' : '') + '</div>' +
+            '<div class="font-bold text-sm">' + (medals[idx] || ('#' + (idx + 1))) + ' ' + escapeHtml(row.player_name || generateAutoNickname()) + (isMe ? ' <span class="text-xs text-[#059669]">(ty)</span>' : '') + '</div>' +
             '<div class="font-display font-bold text-sm text-[#059669]">' + Number(row.total).toLocaleString('cs-CZ') + ' b.</div>' +
           '</div>';
         }).join('');
@@ -1130,6 +1216,7 @@
           localStorage.removeItem(CONSENT_KEY);
         } catch {}
         syncPlayerLabel();
+        ensurePlayerHasUniqueNickname().then(syncPlayerLabel);
         refreshLanding();
         closePrivacyModal();
         cookieBanner.classList.remove('hidden');
@@ -1168,8 +1255,13 @@
         showToast('Výsledek zkopírován!');
       });
 
-      const nickModal = document.getElementById('nickModal'), nickInput = document.getElementById('nickInput');
-      function openNickModal() { nickInput.value = getOrCreatePlayer().name; nickModal.classList.remove('hidden'); setTimeout(() => nickInput.focus(), 50); }
+      const nickModal = document.getElementById('nickModal'), nickInput = document.getElementById('nickInput'), nickError = document.getElementById('nickError');
+      function openNickModal() {
+        nickError?.classList.add('hidden');
+        nickInput.value = getOrCreatePlayer().name;
+        nickModal.classList.remove('hidden');
+        setTimeout(() => nickInput.focus(), 50);
+      }
       function closeNickModal() { nickModal.classList.add('hidden'); }
       function syncPlayerLabel() {
         const el = document.getElementById('playerNameLabel');
@@ -1177,10 +1269,23 @@
       }
       document.getElementById('nicknameBtn')?.addEventListener('click', openNickModal);
       document.getElementById('cancelNickBtn')?.addEventListener('click', closeNickModal);
-      document.getElementById('saveNickBtn')?.addEventListener('click', () => {
-        savePlayerName(nickInput.value);
+      document.getElementById('saveNickBtn')?.addEventListener('click', async () => {
+        nickError?.classList.add('hidden');
+        const player = getOrCreatePlayer();
+        const wanted = normalizeNick(nickInput.value);
+        if (!wanted || wanted.toLowerCase() === 'anonym') {
+          closeNickModal();
+          return;
+        }
+        const available = await isNicknameAvailable(wanted, player.id);
+        if (!available) {
+          nickError?.classList.remove('hidden');
+          return;
+        }
+        savePlayerName(wanted);
         syncPlayerLabel();
         closeNickModal();
+        showToast('Přezdívka uložena.');
       });
       document.getElementById('refreshLeaderboardBtn')?.addEventListener('click', async () => {
         const data = loadData(), todayIso = getPragueIso();
@@ -1191,6 +1296,7 @@
       });
 
       syncPlayerLabel();
+      ensurePlayerHasUniqueNickname().then(syncPlayerLabel);
       initCookieBanner();
       refreshLanding();
       showScreen('landing');
